@@ -1,0 +1,3329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RankPulse — SEO Rank Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+
+  --bg: #0a0c10;
+  --surface: #111318;
+  --surface2: #181b22;
+  --surface3: #1e2230;
+  --border: #252a38;
+  --border2: #2d3347;
+  --accent: #4f7ef8;
+  --accent2: #6c8ef9;
+  --accent-glow: rgba(79,126,248,0.2);
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --orange: #f97316;
+  --text: #e8ecf4;
+  --text2: #8892a4;
+  --text3: #555f74;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* AUTH */
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,126,248,0.12), transparent); }
+.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 44px 40px; width: 100%; max-width: 420px; box-shadow: 0 32px 64px rgba(0,0,0,0.4); }
+.auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+.auth-logo .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.auth-logo span { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.5px; }
+.auth-tabs { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 28px; }
+.auth-tab { flex: 1; text-align: center; padding: 8px; border-radius: 6px; cursor: pointer; color: var(--text2); font-weight: 500; transition: all .2s; }
+.auth-tab.active { background: var(--accent); color: #fff; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; margin-bottom: 6px; color: var(--text2); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+.form-group input { width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 14px; outline: none; transition: border .2s; }
+.form-group input:focus { border-color: var(--accent); }
+.btn-primary { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .2s; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-glow); }
+.auth-err { color: var(--red); font-size: 13px; margin-bottom: 14px; padding: 10px 14px; background: rgba(239,68,68,.1); border-radius: var(--radius-sm); border: 1px solid rgba(239,68,68,.2); }
+
+/* APP LAYOUT */
+#app { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+#app.visible { display: flex; }
+.topbar { height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 16px; flex-shrink: 0; z-index: 100; }
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; margin-right: 8px; }
+.topbar-logo .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.project-selector { position: relative; }
+.project-selector select { appearance: none; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 32px 7px 12px; color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; outline: none; min-width: 180px; }
+.project-selector::after { content: '▾'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text2); pointer-events: none; font-size: 11px; }
+.topbar-spacer { flex: 1; }
+.btn-sm { padding: 7px 14px; border-radius: var(--radius-sm); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; border: 1px solid transparent; }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-accent:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--text2); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-danger { background: transparent; color: var(--red); border-color: rgba(239,68,68,.3); }
+.btn-danger:hover { background: rgba(239,68,68,.1); }
+.topbar-user { display: flex; align-items: center; gap: 8px; }
+.user-avatar { width: 30px; height: 30px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; color: #fff; }
+
+/* MAIN */
+.main-wrap { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-weight: 500; transition: all .15s; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-glow); color: var(--accent); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); padding: 14px 12px 6px; }
+.content { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+/* CARDS */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--text3); font-weight: 600; margin-bottom: 10px; }
+.kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+.kpi-trend { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+.kpi-trend.up { background: rgba(34,197,94,.12); color: var(--green); }
+.kpi-trend.down { background: rgba(239,68,68,.12); color: var(--red); }
+.kpi-trend.same { background: rgba(136,146,164,.1); color: var(--text2); }
+
+/* PAGE HEADER */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; }
+.page-actions { display: flex; gap: 10px; align-items: center; }
+
+/* TABLES */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table-toolbar { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.search-input { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; color: var(--text); font-family: inherit; font-size: 13px; outline: none; width: 200px; }
+.search-input:focus { border-color: var(--accent); }
+.table-outer { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--surface2); }
+th { padding: 11px 16px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--text2); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.018); }
+.rank-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; border-radius: 6px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; padding: 0 8px; }
+.rank-top3 { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.25); }
+.rank-top10 { background: rgba(34,197,94,.12); color: var(--green); border: 1px solid rgba(34,197,94,.2); }
+.rank-top20 { background: rgba(79,126,248,.12); color: var(--accent); border: 1px solid rgba(79,126,248,.2); }
+.rank-low { background: rgba(136,146,164,.08); color: var(--text2); border: 1px solid var(--border); }
+.rank-nr { background: transparent; color: var(--text3); font-size: 11px; letter-spacing: .5px; }
+.delta-badge { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+.delta-up { color: var(--green); background: rgba(34,197,94,.1); }
+.delta-down { color: var(--red); background: rgba(239,68,68,.1); }
+.delta-new { color: var(--accent); background: var(--accent-glow); }
+.delta-lost { color: var(--text3); background: rgba(136,146,164,.1); }
+.delta-same { color: var(--text3); }
+.group-tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; background: rgba(79,126,248,.12); color: var(--accent); border: 1px solid rgba(79,126,248,.2); }
+
+/* CHARTS */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.chart-title span { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--text); font-size: 15px; }
+.chart-container { position: relative; }
+
+/* MODALS */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.modal-overlay.visible { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 64px rgba(0,0,0,.5); }
+.modal-wide { max-width: 720px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+.modal-close { width: 30px; height: 30px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text2); }
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group-modal { margin-bottom: 16px; }
+.form-group-modal label { display: block; margin-bottom: 5px; color: var(--text2); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.form-group-modal input, .form-group-modal select, .form-group-modal textarea { width: 100%; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 13px; outline: none; transition: border .2s; }
+.form-group-modal textarea { min-height: 80px; resize: vertical; }
+.form-group-modal input:focus, .form-group-modal select:focus, .form-group-modal textarea:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+/* GROUPS UI */
+.groups-panel { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 18px; }
+.groups-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.group-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.group-chip:hover, .group-chip.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+.group-chip .del-btn { color: var(--text3); font-size: 14px; line-height: 1; padding: 0 2px; }
+.group-chip .del-btn:hover { color: var(--red); }
+
+/* FETCH PROGRESS */
+.fetch-progress { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 20px; }
+.progress-bar-wrap { background: var(--surface3); border-radius: 4px; height: 6px; margin: 12px 0; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #818cf8); border-radius: 4px; transition: width .3s; }
+.fetch-log { max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; color: var(--text2); margin-top: 10px; }
+.fetch-log-item { padding: 3px 0; border-bottom: 1px solid var(--border); }
+.fetch-log-item.ranked { color: var(--green); }
+.fetch-log-item.nr { color: var(--text3); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+.empty-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+.empty-desc { color: var(--text2); font-size: 14px; max-width: 340px; margin: 0 auto 24px; line-height: 1.6; }
+
+/* TOAST */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { padding: 12px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; max-width: 340px; animation: toastIn .3s ease; pointer-events: all; }
+.toast.success { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3); color: var(--green); }
+.toast.error { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3); color: var(--red); }
+.toast.info { background: rgba(79,126,248,.15); border: 1px solid rgba(79,126,248,.3); color: var(--accent); }
+@keyframes toastIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+
+/* DATE COMPARE FILTER */
+.compare-bar { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; }
+.date-field { display: flex; flex-direction: column; gap: 5px; }
+.date-field label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+.date-field input { padding: 8px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 13px; outline: none; }
+.date-field input:focus { border-color: var(--accent); }
+.filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text2); transition: all .15s; }
+.filter-chip.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+  .sidebar { width: 56px; }
+  .nav-item span { display: none; }
+  .nav-section { display: none; }
+  .content { padding: 18px; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* LOADING SPINNER */
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* BADGE */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-blue { background: var(--accent-glow); color: var(--accent); }
+.badge-green { background: rgba(34,197,94,.12); color: var(--green); }
+.badge-red { background: rgba(239,68,68,.12); color: var(--red); }
+
+/* WELCOME */
+.welcome-banner { background: linear-gradient(135deg, rgba(79,126,248,.12), rgba(129,140,248,.08)); border: 1px solid rgba(79,126,248,.2); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px; }
+.welcome-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; margin-bottom: 6px; }
+.welcome-desc { color: var(--text2); font-size: 13px; }
+
+.tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+.tab-btn { padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; background: transparent; border-top: none; border-left: none; border-right: none; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.url-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.url-cell a { color: var(--text2); text-decoration: none; font-size: 11px; }
+.url-cell a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">📈</div>
+      <span>RankPulse</span>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+    </div>
+    <div id="auth-err" class="auth-err" style="display:none"></div>
+    <div id="login-form">
+      <div class="form-group"><label>Username</label><input id="login-user" type="text" placeholder="your username" /></div>
+      <div class="form-group"><label>Password</label><input id="login-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="form-group"><label>Username</label><input id="reg-user" type="text" placeholder="choose username" /></div>
+      <div class="form-group"><label>Email</label><input id="reg-email" type="email" placeholder="you@company.com" /></div>
+      <div class="form-group"><label>Password</label><input id="reg-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-icon" style="font-size:13px">📈</div>
+      <span>RankPulse</span>
+    </div>
+    <div class="project-selector">
+      <select id="project-select" onchange="selectProject(this.value)">
+        <option value="">Select Project…</option>
+      </select>
+    </div>
+    <button class="btn-sm btn-accent" onclick="openNewProjectModal()">+ New Project</button>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="user-avatar">U</div>
+      <span id="user-name" style="font-size:13px;color:var(--text2)">User</span>
+      <button class="btn-sm btn-ghost" onclick="doLogout()" style="margin-left:4px">Logout</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">◇</span><span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-page="keywords" onclick="navigate('keywords')">
+        <span class="nav-icon">🔑</span><span>Keywords</span>
+      </div>
+      <div class="nav-item" data-page="rankings" onclick="navigate('rankings')">
+        <span class="nav-icon">📊</span><span>Rankings</span>
+      </div>
+      <div class="nav-item" data-page="compare" onclick="navigate('compare')">
+        <span class="nav-icon">⚡</span><span>Compare</span>
+      </div>
+      <div class="nav-item" data-page="trends" onclick="navigate('trends')">
+        <span class="nav-icon">📈</span><span>Trends</span>
+      </div>
+      <div class="nav-section">Settings</div>
+      <div class="nav-item" data-page="project-settings" onclick="navigate('project-settings')">
+        <span class="nav-icon">⚙️</span><span>Project</span>
+      </div>
+      <div class="nav-item" data-page="fetch" onclick="navigate('fetch')">
+        <span class="nav-icon">🔄</span><span>Fetch Ranks</span>
+      </div>
+      <div class="nav-item" data-page="reports" onclick="navigate('reports')">
+        <span class="nav-icon">📧</span><span>Reports</span>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="main-content">
+      <!-- pages rendered here by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title" id="project-modal-title">New Project</div>
+      <button class="modal-close" onclick="closeModal('project-modal')">✕</button>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchProjectTab('basic')">Basic Info</button>
+      <button class="tab-btn" onclick="switchProjectTab('integrations')">Integrations</button>
+    </div>
+    <div class="tab-content active" id="project-tab-basic">
+      <div class="form-row">
+        <div class="form-group-modal"><label>Project Name</label><input id="pm-name" type="text" placeholder="My Website SEO" /></div>
+        <div class="form-group-modal"><label>Brand Domain</label><input id="pm-domain" type="text" placeholder="example.com" /></div>
+      </div>
+      <div class="form-group-modal"><label>Target Location</label>
+        <div style="display:flex;gap:8px">
+          <input id="pm-location" type="text" placeholder="Dubai, United Arab Emirates" style="flex:1" />
+          <button class="btn-sm btn-ghost" onclick="resolveLocation()">Resolve</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-modal"><label>Country Code (gl)</label><input id="pm-gl" type="text" placeholder="ae" /></div>
+        <div class="form-group-modal"><label>Language (hl)</label>
+          <select id="pm-hl"><option value="en">English (en)</option><option value="ar">Arabic (ar)</option><option value="hi">Hindi (hi)</option><option value="fr">French (fr)</option><option value="de">German (de)</option><option value="es">Spanish (es)</option></select>
+        </div>
+      </div>
+      <div class="form-group-modal"><label>Device</label>
+        <select id="pm-device"><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select>
+      </div>
+      <div class="form-group-modal"><label>SerpAPI Key (overrides global)</label><input id="pm-serpapi" type="text" placeholder="leave blank to use global key" /></div>
+    </div>
+    <div class="tab-content" id="project-tab-integrations">
+      <div class="form-group-modal"><label>GSC Site URL</label><input id="pm-gsc" type="text" placeholder="https://example.com/ or sc-domain:example.com" /></div>
+      <div class="form-group-modal"><label>GA4 Property ID</label><input id="pm-ga4" type="text" placeholder="123456789" /></div>
+      <div class="form-group-modal"><label>Google Service Account JSON</label><textarea id="pm-sajson" placeholder='{"type":"service_account",...}'></textarea></div>
+      <div class="form-row">
+        <div class="form-group-modal"><label>Report To (comma-separated)</label><input id="pm-rto" type="text" placeholder="boss@company.com" /></div>
+        <div class="form-group-modal"><label>Report CC</label><input id="pm-rcc" type="text" placeholder="team@company.com" /></div>
+      </div>
+      <div class="form-group-modal"><label>OpenAI Key (for AI Insights)</label><input id="pm-oai" type="text" placeholder="sk-..." /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-ghost" onclick="closeModal('project-modal')">Cancel</button>
+      <button class="btn-sm btn-accent" onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="group-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title">Keyword Group</div>
+      <button class="modal-close" onclick="closeModal('group-modal')">✕</button>
+    </div>
+    <div class="form-group-modal"><label>Group Name</label><input id="gm-name" type="text" placeholder="e.g. Brand, Local, Product..." /></div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-ghost" onclick="closeModal('group-modal')">Cancel</button>
+      <button class="btn-sm btn-accent" onclick="saveGroup()">Save Group</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="kw-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Keywords</div>
+      <button class="modal-close" onclick="closeModal('kw-modal')">✕</button>
+    </div>
+    <div class="form-group-modal"><label>Group (optional)</label>
+      <select id="kwm-group"><option value="">No Group (Ungrouped)</option></select>
+    </div>
+    <div class="form-group-modal"><label>Keywords (one per line)</label>
+      <textarea id="kwm-keywords" placeholder="plumber in dubai&#10;emergency plumber dubai&#10;best plumber uae" style="min-height:160px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-ghost" onclick="closeModal('kw-modal')">Cancel</button>
+      <button class="btn-sm btn-accent" onclick="saveKeywords()">Add Keywords</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const API = 'http://localhost:8000';
+let state = {
+  token: localStorage.getItem('rp_token') || '',
+  user: null,
+  projects: [],
+  currentProject: null,
+  currentPage: 'dashboard',
+  keywords: [],
+  groups: [],
+  rankDates: [],
+  editGroupId: null,
+  editProjectId: null,
+  fetchTaskId: null,
+  fetchTimer: null,
+  chartInstances: {},
+};
+
+// ============================================================
+// API HELPERS
+// ============================================================
+async function api(method, path, body=null) {
+  const opts = {
+    method,
+    headers: {'Content-Type':'application/json', 'Authorization': `Bearer ${state.token}`}
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { doLogout(); return null; }
+  
+  let data;
+  const contentType = res.headers.get('content-type') || '';
+  
+  try {
+    if (contentType.includes('application/json')) {
+      data = await res.json();
+    } else {
+      // If response is not JSON, get text and provide a helpful error
+      const text = await res.text();
+      if (text.startsWith('<')) {
+        throw new Error(`Server returned HTML instead of JSON. Status: ${res.status}. This usually means the server crashed or the endpoint doesn't exist.`);
+      }
+      throw new Error(`Server returned non-JSON response (${contentType || 'unknown type'}). Status: ${res.status}`);
+    }
+  } catch(e) {
+    if (e.message.includes('JSON.parse') || e.message.includes('Unexpected token')) {
+      throw new Error(`Failed to parse server response as JSON. The server may have crashed. Check the server logs. Original error: ${e.message}`);
+    }
+    throw e;
+  }
+  
+  if (!res.ok) throw new Error(data.detail || data.message || 'Error');
+  return data;
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((el,i) => el.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+  document.getElementById('auth-err').style.display = 'none';
+}
+async function doLogin() {
+  try {
+    const d = await api('POST', '/api/auth/login', {
+      username: document.getElementById('login-user').value.trim(),
+      password: document.getElementById('login-pass').value
+    });
+    if (!d) return;
+    state.token = d.token;
+    state.user = {username: d.username, user_id: d.user_id};
+    localStorage.setItem('rp_token', d.token);
+    initApp();
+  } catch(e) {
+    showAuthErr(e.message);
+  }
+}
+async function doRegister() {
+  try {
+    const d = await api('POST', '/api/auth/register', {
+      username: document.getElementById('reg-user').value.trim(),
+      email: document.getElementById('reg-email').value.trim(),
+      password: document.getElementById('reg-pass').value
+    });
+    if (!d) return;
+    state.token = d.token;
+    state.user = {username: d.username};
+    localStorage.setItem('rp_token', d.token);
+    initApp();
+  } catch(e) {
+    showAuthErr(e.message);
+  }
+}
+async function doLogout() {
+  try { await api('POST', '/api/auth/logout'); } catch(e) {}
+  localStorage.removeItem('rp_token');
+  state.token = '';
+  state.user = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('visible');
+}
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function initApp() {
+  try {
+    const me = await api('GET', '/api/auth/me');
+    if (!me) return;
+    state.user = me;
+    document.getElementById('user-name').textContent = me.username;
+    document.getElementById('user-avatar').textContent = me.username[0].toUpperCase();
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    await loadProjects();
+  } catch(e) {
+    doLogout();
+  }
+}
+
+async function loadProjects() {
+  const projects = await api('GET', '/api/projects');
+  if (!projects) return;
+  state.projects = projects;
+  const sel = document.getElementById('project-select');
+  sel.innerHTML = '<option value="">Select Project…</option>' +
+    projects.map(p => `<option value="${p.id}">${escHtml(p.name)} — ${escHtml(p.domain)}</option>`).join('');
+  if (projects.length > 0) {
+    sel.value = projects[0].id;
+    await selectProject(projects[0].id);
+  } else {
+    renderPage('dashboard');
+  }
+}
+
+async function selectProject(id) {
+  if (!id) { state.currentProject = null; renderPage('dashboard'); return; }
+  state.currentProject = state.projects.find(p => p.id == id) || null;
+  if (!state.currentProject) return;
+  document.getElementById('project-select').value = id;
+  await Promise.all([
+    loadKeywords(),
+    loadGroups(),
+    loadRankDates(),
+  ]);
+  renderPage(state.currentPage);
+}
+
+async function loadKeywords() {
+  if (!state.currentProject) return;
+  state.keywords = await api('GET', `/api/projects/${state.currentProject.id}/keywords`) || [];
+}
+
+async function loadGroups() {
+  if (!state.currentProject) return;
+  state.groups = await api('GET', `/api/projects/${state.currentProject.id}/groups`) || [];
+}
+
+async function loadRankDates() {
+  if (!state.currentProject) return;
+  state.rankDates = await api('GET', `/api/projects/${state.currentProject.id}/ranks/dates`) || [];
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(page) {
+  state.currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  renderPage(page);
+}
+
+function renderPage(page) {
+  const el = document.getElementById('main-content');
+  if (!state.currentProject && page !== 'dashboard') {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🚀</div><div class="empty-title">No Project Selected</div><div class="empty-desc">Create a new project or select one from the dropdown above.</div><button class="btn-sm btn-accent" onclick="openNewProjectModal()">+ Create First Project</button></div>`;
+    return;
+  }
+  switch(page) {
+    case 'dashboard': renderDashboard(el); break;
+    case 'keywords': renderKeywords(el); break;
+    case 'rankings': renderRankings(el); break;
+    case 'compare': renderCompare(el); break;
+    case 'trends': renderTrends(el); break;
+    case 'project-settings': renderProjectSettings(el); break;
+    case 'fetch': renderFetch(el); break;
+    case 'reports': renderReports(el); break;
+    default: renderDashboard(el);
+  }
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function renderDashboard(el) {
+  if (!state.currentProject) {
+    el.innerHTML = `<div class="welcome-banner"><div class="welcome-title">👋 Welcome to RankPulse</div><div class="welcome-desc">Professional SEO rank tracking with real-time insights, GSC/GA4 integration, and AI-powered weekly reports.</div></div>
+    <div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Create Your First Project</div><div class="empty-desc">Track keyword rankings, monitor competitors, and receive automated weekly SEO reports.</div><button class="btn-sm btn-accent" onclick="openNewProjectModal()">+ Create First Project</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="page-header"><div class="page-title">Dashboard</div><div class="page-actions"><span style="color:var(--text2);font-size:13px">${escHtml(state.currentProject.domain)}</span></div></div><div id="dash-body"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`;
+
+  const [ranks, trend] = await Promise.all([
+    state.rankDates.length > 0 ? api('GET', `/api/projects/${state.currentProject.id}/ranks?date_from=${state.rankDates[state.rankDates.length-1].date}`) : Promise.resolve([]),
+    api('GET', `/api/projects/${state.currentProject.id}/ranks/trend?days=30`)
+  ]);
+
+  const latestRanks = ranks || [];
+  const trendData = trend || [];
+
+  // KPIs
+  const ranked = latestRanks.filter(r => r.position > 0);
+  const top3 = ranked.filter(r => r.position <= 3).length;
+  const top10 = ranked.filter(r => r.position <= 10).length;
+  const top20 = ranked.filter(r => r.position <= 20).length;
+  const avgPos = ranked.length > 0 ? (ranked.reduce((s,r)=>s+r.position,0)/ranked.length).toFixed(1) : '-';
+  const totalKws = state.keywords.length;
+
+  const body = document.getElementById('dash-body');
+  body.innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Keywords Tracked</div>
+        <div class="kpi-value">${totalKws}</div>
+        <div class="kpi-sub">${state.groups.length} groups</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ranked</div>
+        <div class="kpi-value">${ranked.length}</div>
+        <div class="kpi-sub">of ${totalKws} keywords</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top 3</div>
+        <div class="kpi-value" style="color:var(--yellow)">${top3}</div>
+        <div class="kpi-sub">Keywords</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top 10</div>
+        <div class="kpi-value" style="color:var(--green)">${top10}</div>
+        <div class="kpi-sub">Keywords</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Top 20</div>
+        <div class="kpi-value" style="color:var(--accent)">${top20}</div>
+        <div class="kpi-sub">Keywords</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Position</div>
+        <div class="kpi-value">${avgPos}</div>
+        <div class="kpi-sub">Latest snapshot</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title"><span>Ranking Distribution</span></div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="dist-chart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span>Position Trend (30 days)</span></div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="trend-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">Latest Rankings</span>
+        <div style="flex:1"></div>
+        <button class="btn-sm btn-accent" onclick="navigate('fetch')">🔄 Fetch Now</button>
+      </div>
+      <div class="table-outer">
+        <table>
+          <thead><tr>
+            <th>Keyword</th><th>Group</th><th>Position</th><th>URL</th>
+          </tr></thead>
+          <tbody>
+            ${latestRanks.length === 0 ? `<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:30px">No ranking data yet. Run a fetch to get started.</td></tr>` :
+              latestRanks.slice(0,20).map(r => `
+                <tr>
+                  <td><strong>${escHtml(r.keyword)}</strong></td>
+                  <td><span class="group-tag">${escHtml(r.group_name||'Ungrouped')}</span></td>
+                  <td>${renderRankBadge(r.position)}</td>
+                  <td class="url-cell"><a href="${escHtml(r.url)}" target="_blank">${escHtml(r.url||'—')}</a></td>
+                </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  // Render charts
+  setTimeout(() => {
+    renderDistributionChart(top3, top10-top3, top20-top10, ranked.length-top20, latestRanks.length-ranked.length);
+    renderTrendChart(trendData);
+  }, 50);
+}
+
+function renderDistributionChart(t3, t10, t20, low, nr) {
+  destroyChart('dist-chart');
+  const ctx = document.getElementById('dist-chart');
+  if (!ctx) return;
+  state.chartInstances['dist-chart'] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Top 3', '4–10', '11–20', '21–100', 'Not Ranked'],
+      datasets: [{
+        data: [t3, t10, t20, low, nr],
+        backgroundColor: ['#f59e0b','#22c55e','#4f7ef8','#8892a4','#252a38'],
+        borderColor: '#111318', borderWidth: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '70%',
+      plugins: { legend: { position: 'right', labels: { color: '#8892a4', font: {size:11}, padding: 12 } } }
+    }
+  });
+}
+
+function renderTrendChart(trendData) {
+  destroyChart('trend-chart');
+  const ctx = document.getElementById('trend-chart');
+  if (!ctx || !trendData.length) return;
+
+  // Group by date, avg position
+  const byDate = {};
+  trendData.forEach(r => {
+    if (!byDate[r.checked_date]) byDate[r.checked_date] = [];
+    if (r.position > 0) byDate[r.checked_date].push(r.position);
+  });
+  const dates = Object.keys(byDate).sort();
+  const avgs = dates.map(d => {
+    const vals = byDate[d];
+    return vals.length ? (vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1) : null;
+  });
+
+  state.chartInstances['trend-chart'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: dates.map(d => d.slice(5)),
+      datasets: [{
+        label: 'Avg Position',
+        data: avgs,
+        borderColor: '#4f7ef8', backgroundColor: 'rgba(79,126,248,0.08)',
+        borderWidth: 2, fill: true, tension: 0.4,
+        pointBackgroundColor: '#4f7ef8', pointRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { reverse: true, grid: { color: '#1e2230' }, ticks: { color: '#8892a4', font:{size:10} } },
+        x: { grid: { display: false }, ticks: { color: '#8892a4', font:{size:10}, maxTicksLimit: 8 } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function destroyChart(id) {
+  if (state.chartInstances[id]) {
+    state.chartInstances[id].destroy();
+    delete state.chartInstances[id];
+  }
+}
+
+// ============================================================
+// KEYWORDS PAGE
+// ============================================================
+async function renderKeywords(el) {
+  const groups = state.groups;
+  const keywords = state.keywords;
+  let activeGroupFilter = null;
+  let searchQ = '';
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Keywords</div>
+      <div class="page-actions">
+        <button class="btn-sm btn-ghost" onclick="openGroupModal()">+ Add Group</button>
+        <button class="btn-sm btn-accent" onclick="openKeywordModal()">+ Add Keywords</button>
+      </div>
+    </div>
+
+    <div class="groups-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">Groups</span>
+      </div>
+      <div class="groups-list" id="groups-list">
+        ${renderGroupChips(groups, null)}
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px" id="kw-count">All Keywords (${keywords.length})</span>
+        <input class="search-input" placeholder="Search keywords…" oninput="filterKeywords(this.value)" id="kw-search" />
+        <div style="flex:1"></div>
+        <span style="font-size:12px;color:var(--text2)">${state.currentProject?.target_location || ''} · ${state.currentProject?.device || ''}</span>
+      </div>
+      <div class="table-outer">
+        <table>
+          <thead><tr><th>Keyword</th><th>Group</th><th>Added</th><th></th></tr></thead>
+          <tbody id="kw-table-body">${renderKeywordRows(keywords, null, '')}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+  // set up group filter click
+  document.getElementById('groups-list').onclick = (e) => {
+    const chip = e.target.closest('[data-gid]');
+    if (chip) {
+      const gid = chip.dataset.gid;
+      if (e.target.classList.contains('del-btn')) {
+        deleteGroup(parseInt(gid)); return;
+      }
+      activeGroupFilter = (activeGroupFilter == gid) ? null : gid;
+      document.querySelectorAll('[data-gid]').forEach(c => c.classList.toggle('active', c.dataset.gid === activeGroupFilter));
+      document.getElementById('kw-table-body').innerHTML = renderKeywordRows(keywords, activeGroupFilter, document.getElementById('kw-search').value);
+    }
+  };
+}
+
+function renderGroupChips(groups, activeId) {
+  let html = `<span class="group-chip ${activeId===null?'active':''}" data-gid="__all__">All</span>`;
+  html += groups.map(g => `<span class="group-chip ${activeId==g.id?'active':''}" data-gid="${g.id}">${escHtml(g.name)} <span class="del-btn">✕</span></span>`).join('');
+  return html;
+}
+
+function renderKeywordRows(keywords, groupFilter, search) {
+  let filtered = keywords;
+  if (groupFilter && groupFilter !== '__all__') {
+    filtered = filtered.filter(k => k.group_id == groupFilter);
+  }
+  if (search) {
+    filtered = filtered.filter(k => k.keyword.toLowerCase().includes(search.toLowerCase()));
+  }
+  if (!filtered.length) return `<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:24px">No keywords found</td></tr>`;
+  return filtered.map(k => `
+    <tr>
+      <td><strong>${escHtml(k.keyword)}</strong></td>
+      <td>${k.group_name ? `<span class="group-tag">${escHtml(k.group_name)}</span>` : `<span style="color:var(--text3);font-size:12px">Ungrouped</span>`}</td>
+      <td style="color:var(--text2);font-size:12px">${k.created_at ? k.created_at.slice(0,10) : ''}</td>
+      <td><button class="btn-sm btn-danger" onclick="deleteKeyword(${k.id})">Delete</button></td>
+    </tr>`).join('');
+}
+
+function filterKeywords(val) {
+  const body = document.getElementById('kw-table-body');
+  if (body) body.innerHTML = renderKeywordRows(state.keywords, null, val);
+}
+
+// ============================================================
+// RANKINGS PAGE
+// ============================================================
+async function renderRankings(el) {
+  if (state.rankDates.length === 0) {
+    el.innerHTML = `<div class="page-header"><div class="page-title">Rankings</div></div><div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">No Rank Data Yet</div><div class="empty-desc">Run a fetch to collect ranking data for your keywords.</div><button class="btn-sm btn-accent" onclick="navigate('fetch')">🔄 Go to Fetch</button></div>`;
+    return;
+  }
+
+  const latestDate = state.rankDates[state.rankDates.length-1].date;
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Rankings</div>
+      <div class="page-actions">
+        <select id="ranks-date-select" class="search-input" style="width:auto" onchange="loadRankingsTable(this.value)">
+          ${state.rankDates.slice().reverse().map(d => `<option value="${d.date}" ${d.date===latestDate?'selected':''}>${d.date} (${d.count} kws)</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div id="rankings-table-wrap"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`;
+
+  loadRankingsTable(latestDate);
+}
+
+async function loadRankingsTable(date) {
+  const wrap = document.getElementById('rankings-table-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+
+  const ranks = await api('GET', `/api/projects/${state.currentProject.id}/ranks?date_from=${date}`) || [];
+
+  // Previous date for comparison
+  const dates = state.rankDates.map(d => d.date).sort();
+  const idx = dates.indexOf(date);
+  let prevRanks = {};
+  if (idx > 0) {
+    const prevData = await api('GET', `/api/projects/${state.currentProject.id}/ranks?date_from=${dates[idx-1]}`) || [];
+    prevData.forEach(r => prevRanks[r.keyword] = r.position);
+  }
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">${ranks.length} keywords · ${date}</span>
+        <input class="search-input" placeholder="Filter…" oninput="filterRankTable(this.value,${JSON.stringify(ranks).replace(/"/g,'&quot;')},${JSON.stringify(prevRanks).replace(/"/g,'&quot;')})" />
+      </div>
+      <div class="table-outer">
+        <table>
+          <thead><tr><th>#</th><th>Keyword</th><th>Group</th><th>Position</th><th>Change</th><th>URL</th></tr></thead>
+          <tbody id="rank-tbody">${buildRankRows(ranks, prevRanks)}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function buildRankRows(ranks, prevRanks) {
+  if (!ranks.length) return `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">No data</td></tr>`;
+  return ranks.map((r, i) => {
+    const prev = prevRanks[r.keyword];
+    let deltaBadge = '';
+    if (r.position > 0 && prev > 0) {
+      const d = r.position - prev;
+      if (d < 0) deltaBadge = `<span class="delta-badge delta-up">▲ ${Math.abs(d)}</span>`;
+      else if (d > 0) deltaBadge = `<span class="delta-badge delta-down">▼ ${d}</span>`;
+      else deltaBadge = `<span class="delta-badge delta-same">●</span>`;
+    } else if (r.position > 0 && !prev) {
+      deltaBadge = `<span class="delta-badge delta-new">NEW</span>`;
+    } else if (r.position === 0 && prev > 0) {
+      deltaBadge = `<span class="delta-badge delta-lost">LOST</span>`;
+    }
+    return `<tr>
+      <td style="color:var(--text3)">${i+1}</td>
+      <td><strong>${escHtml(r.keyword)}</strong></td>
+      <td><span class="group-tag">${escHtml(r.group_name||'Ungrouped')}</span></td>
+      <td>${renderRankBadge(r.position)}</td>
+      <td>${deltaBadge}</td>
+      <td class="url-cell"><a href="${escHtml(r.url||'')}" target="_blank">${escHtml(r.url||'—')}</a></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterRankTable(val, ranks, prevRanks) {
+  const tb = document.getElementById('rank-tbody');
+  if (!tb) return;
+  const filtered = val ? ranks.filter(r => r.keyword.toLowerCase().includes(val.toLowerCase())) : ranks;
+  tb.innerHTML = buildRankRows(filtered, prevRanks);
+}
+
+// ============================================================
+// COMPARE PAGE
+// ============================================================
+async function renderCompare(el) {
+  const dates = state.rankDates.map(d => d.date).sort();
+  const d1 = dates[dates.length-2] || dates[0] || '';
+  const d2 = dates[dates.length-1] || '';
+
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Compare Dates</div></div>
+    <div class="compare-bar">
+      <div class="date-field">
+        <label>Date 1 (Baseline)</label>
+        <input type="date" id="cmp-d1" value="${d1}" list="date-list-cmp" />
+      </div>
+      <div class="date-field">
+        <label>Date 2 (Compare)</label>
+        <input type="date" id="cmp-d2" value="${d2}" list="date-list-cmp" />
+      </div>
+      <datalist id="date-list-cmp">${dates.map(d=>`<option value="${d}">`).join('')}</datalist>
+      <button class="btn-sm btn-accent" onclick="runCompare()">Compare →</button>
+      <div style="flex:1"></div>
+      <span id="cmp-filter-active"></span>
+      <button class="filter-chip" id="fc-all" onclick="filterCompare('all')" style="margin-left:4px">All</button>
+      <button class="filter-chip" id="fc-up" onclick="filterCompare('up')">▲ Improved</button>
+      <button class="filter-chip" id="fc-down" onclick="filterCompare('down')">▼ Dropped</button>
+      <button class="filter-chip" id="fc-new" onclick="filterCompare('new')">New</button>
+      <button class="filter-chip" id="fc-lost" onclick="filterCompare('lost')">Lost</button>
+    </div>
+    <div id="compare-result"></div>`;
+
+  if (d1 && d2 && d1 !== d2) runCompare();
+}
+
+let compareData = [];
+let compareFilter = 'all';
+async function runCompare() {
+  const d1 = document.getElementById('cmp-d1').value;
+  const d2 = document.getElementById('cmp-d2').value;
+  if (!d1 || !d2) return;
+
+  document.getElementById('compare-result').innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+
+  compareData = await api('GET', `/api/projects/${state.currentProject.id}/ranks/compare?date1=${d1}&date2=${d2}`) || [];
+  compareFilter = 'all';
+  renderCompareTable();
+}
+
+function filterCompare(f) {
+  compareFilter = f;
+  document.querySelectorAll('[id^="fc-"]').forEach(el => el.classList.remove('active'));
+  document.getElementById(`fc-${f}`).classList.add('active');
+  renderCompareTable();
+}
+
+function renderCompareTable() {
+  const d1 = document.getElementById('cmp-d1').value;
+  const d2 = document.getElementById('cmp-d2').value;
+  let data = compareData;
+  if (compareFilter !== 'all') data = data.filter(r => r.trend === compareFilter);
+
+  const up = compareData.filter(r=>r.trend==='up').length;
+  const down = compareData.filter(r=>r.trend==='down').length;
+  const newKws = compareData.filter(r=>r.trend==='new').length;
+  const lost = compareData.filter(r=>r.trend==='lost').length;
+
+  document.getElementById('compare-result').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:20px">
+      <div class="kpi-card"><div class="kpi-label">Improved</div><div class="kpi-value" style="color:var(--green)">${up}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Dropped</div><div class="kpi-value" style="color:var(--red)">${down}</div></div>
+      <div class="kpi-card"><div class="kpi-label">New</div><div class="kpi-value" style="color:var(--accent)">${newKws}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Lost</div><div class="kpi-value" style="color:var(--text3)">${lost}</div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700">${data.length} keywords · ${d1} vs ${d2}</span>
+        <input class="search-input" placeholder="Filter keywords…" oninput="this.closest('.table-wrap').querySelector('tbody').innerHTML=renderCompareRows(compareData.filter(r=>compareFilter==='all'||r.trend===compareFilter).filter(r=>r.keyword.toLowerCase().includes(this.value.toLowerCase())),document.getElementById('cmp-d1').value,document.getElementById('cmp-d2').value)" />
+      </div>
+      <div class="table-outer">
+        <table>
+          <thead><tr>
+            <th>Keyword</th><th>Group</th>
+            <th>${d1}</th><th>${d2}</th>
+            <th>Change</th><th>Status</th>
+          </tr></thead>
+          <tbody>${renderCompareRows(data, d1, d2)}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderCompareRows(data, d1, d2) {
+  if (!data.length) return `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">No data</td></tr>`;
+  return data.map(r => {
+    let deltaBadge = '';
+    if (r.trend === 'up') deltaBadge = `<span class="delta-badge delta-up">▲ ${Math.abs(r.delta)}</span>`;
+    else if (r.trend === 'down') deltaBadge = `<span class="delta-badge delta-down">▼ ${r.delta}</span>`;
+    else if (r.trend === 'new') deltaBadge = `<span class="delta-badge delta-new">NEW</span>`;
+    else if (r.trend === 'lost') deltaBadge = `<span class="delta-badge delta-lost">LOST</span>`;
+    else deltaBadge = `<span class="delta-badge delta-same">—</span>`;
+
+    const statusColor = {up:'var(--green)',down:'var(--red)',new:'var(--accent)',lost:'var(--text3)',same:'var(--text3)',nr:'var(--text3)'}[r.trend]||'var(--text2)';
+    return `<tr>
+      <td><strong>${escHtml(r.keyword)}</strong></td>
+      <td><span class="group-tag">${escHtml(r.group_name||'Ungrouped')}</span></td>
+      <td>${r.pos_date1 != null ? renderRankBadge(r.pos_date1) : '<span class="rank-badge rank-nr">NR</span>'}</td>
+      <td>${r.pos_date2 != null ? renderRankBadge(r.pos_date2) : '<span class="rank-badge rank-nr">NR</span>'}</td>
+      <td>${deltaBadge}</td>
+      <td><span style="font-size:12px;font-weight:600;color:${statusColor}">${r.trend.toUpperCase()}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// TRENDS PAGE
+// ============================================================
+async function renderTrends(el) {
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Trends</div>
+    <div class="page-actions">
+      <select id="trend-days" class="search-input" style="width:auto" onchange="loadTrendData(this.value)">
+        <option value="7">Last 7 days</option>
+        <option value="14">Last 14 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="60">Last 60 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </div></div>
+    <div id="trends-body"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`;
+  loadTrendData(30);
+}
+
+async function loadTrendData(days) {
+  const body = document.getElementById('trends-body');
+  if (!body) return;
+  body.innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+
+  const data = await api('GET', `/api/projects/${state.currentProject.id}/ranks/trend?days=${days}`) || [];
+
+  // Group by keyword
+  const byKeyword = {};
+  data.forEach(r => {
+    if (!byKeyword[r.keyword]) byKeyword[r.keyword] = {};
+    byKeyword[r.keyword][r.checked_date] = r.position;
+  });
+
+  const allDates = [...new Set(data.map(r=>r.checked_date))].sort();
+  const keywords = Object.keys(byKeyword);
+
+  // Color palette
+  const colors = ['#4f7ef8','#22c55e','#f59e0b','#ef4444','#a78bfa','#06b6d4','#f97316','#ec4899'];
+
+  body.innerHTML = `
+    <div class="chart-card" style="margin-bottom:24px">
+      <div class="chart-title"><span>Position Over Time</span><span style="font-size:12px;color:var(--text2);margin-left:8px">(lower = better)</span></div>
+      <div class="chart-container" style="height:320px">
+        <canvas id="main-trend-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar"><span style="font-family:'Syne',sans-serif;font-weight:700">Day-wise Rankings</span></div>
+      <div class="table-outer">
+        <table>
+          <thead><tr>
+            <th>Keyword</th>
+            ${allDates.map(d=>`<th style="white-space:nowrap">${d.slice(5)}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${keywords.map(kw => `<tr>
+              <td><strong>${escHtml(kw)}</strong></td>
+              ${allDates.map(d => {
+                const pos = byKeyword[kw][d];
+                return `<td>${pos && pos > 0 ? renderRankBadge(pos) : '<span class="rank-badge rank-nr" style="min-width:28px;height:24px;font-size:11px">NR</span>'}</td>`;
+              }).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  // Render trend chart
+  setTimeout(() => {
+    destroyChart('main-trend-chart');
+    const ctx = document.getElementById('main-trend-chart');
+    if (!ctx || !keywords.length) return;
+    state.chartInstances['main-trend-chart'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: allDates.map(d => d.slice(5)),
+        datasets: keywords.slice(0,8).map((kw, i) => ({
+          label: kw,
+          data: allDates.map(d => byKeyword[kw][d] || null),
+          borderColor: colors[i % colors.length],
+          backgroundColor: 'transparent',
+          borderWidth: 2, tension: 0.3, spanGaps: true,
+          pointRadius: 3,
+        }))
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { reverse: true, grid: { color: '#1e2230' }, ticks: { color: '#8892a4', font:{size:10} } },
+          x: { grid: { display: false }, ticks: { color: '#8892a4', font:{size:10}, maxTicksLimit: 10 } }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#8892a4', font:{size:11}, padding: 12, boxWidth: 14 } }
+        }
+      }
+    });
+  }, 50);
+}
+
+// ============================================================
+// FETCH PAGE
+// ============================================================
+async function renderFetch(el) {
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Fetch Rankings</div></div>
+
+    <div class="compare-bar">
+      <div class="date-field">
+        <label>Fetch for Date</label>
+        <input type="date" id="fetch-date" value="${new Date().toISOString().slice(0,10)}" />
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn-sm btn-accent" id="fetch-btn" onclick="startFetch()">🔄 Start Fetch (${state.keywords.length} keywords)</button>
+    </div>
+
+    <div id="fetch-progress-area"></div>
+
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700">Available Dates</span>
+      </div>
+      <div class="table-outer">
+        <table>
+          <thead><tr><th>Date</th><th>Keywords Tracked</th></tr></thead>
+          <tbody>
+            ${state.rankDates.length === 0 ? `<tr><td colspan="2" style="text-align:center;color:var(--text3);padding:24px">No data yet</td></tr>` :
+              state.rankDates.slice().reverse().map(d => `<tr><td>${d.date}</td><td>${d.count}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+async function startFetch() {
+  if (!state.currentProject) return;
+  if (state.keywords.length === 0) { toast('Add keywords first!', 'error'); return; }
+
+  const fetchDate = document.getElementById('fetch-date').value;
+  document.getElementById('fetch-btn').disabled = true;
+
+  const progressArea = document.getElementById('fetch-progress-area');
+  progressArea.innerHTML = `
+    <div class="fetch-progress">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px">Fetching ranks…</div>
+      <div id="fetch-status-text" style="color:var(--text2);font-size:12px">Starting…</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="fetch-bar" style="width:0%"></div></div>
+      <div class="fetch-log" id="fetch-log"></div>
+    </div>`;
+
+  try {
+    const res = await api('POST', `/api/projects/${state.currentProject.id}/fetch`, { fetch_date: fetchDate });
+    if (!res) return;
+    state.fetchTaskId = res.task_id;
+    pollFetch(res.total);
+  } catch(e) {
+    toast(e.message, 'error');
+    document.getElementById('fetch-btn').disabled = false;
+  }
+}
+
+function pollFetch(total) {
+  if (state.fetchTimer) clearInterval(state.fetchTimer);
+  state.fetchTimer = setInterval(async () => {
+    try {
+      const status = await api('GET', `/api/projects/${state.currentProject.id}/fetch/status/${state.fetchTaskId}`);
+      if (!status) return;
+      const pct = total > 0 ? Math.round(status.done/total*100) : 0;
+      const bar = document.getElementById('fetch-bar');
+      const txt = document.getElementById('fetch-status-text');
+      const log = document.getElementById('fetch-log');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${status.done} / ${total} keywords processed`;
+      if (log) {
+        log.innerHTML = (status.results || []).slice().reverse().slice(0,20).map(r =>
+          `<div class="fetch-log-item ${r.position > 0 ? 'ranked' : 'nr'}">${r.position > 0 ? `#${r.position}` : 'NR'} · ${escHtml(r.keyword)}</div>`
+        ).join('');
+      }
+      if (status.status === 'done') {
+        clearInterval(state.fetchTimer);
+        toast(`✅ Fetch complete! ${status.results?.filter(r=>r.position>0).length||0} ranked.`, 'success');
+        document.getElementById('fetch-btn').disabled = false;
+        await loadRankDates();
+        renderPage('rankings');
+      } else if (status.status.startsWith('error')) {
+        clearInterval(state.fetchTimer);
+        toast('Fetch error: ' + status.status, 'error');
+        document.getElementById('fetch-btn').disabled = false;
+      }
+    } catch(e) { clearInterval(state.fetchTimer); }
+  }, 1500);
+}
+
+// ============================================================
+// PROJECT SETTINGS
+// ============================================================
+async function renderProjectSettings(el) {
+  const p = state.currentProject;
+  if (!p) return;
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Project Settings</div>
+    <div class="page-actions"><button class="btn-sm btn-danger" onclick="confirmDeleteProject()">Delete Project</button></div></div>
+    <div class="table-wrap" style="padding:24px">
+      <div class="tab-bar" style="margin-bottom:20px">
+        <button class="tab-btn active" onclick="switchProjectSettingsTab('basic')">Basic Info</button>
+        <button class="tab-btn" onclick="switchProjectSettingsTab('integrations')">Integrations</button>
+      </div>
+      <div class="tab-content active" id="ps-tab-basic">
+        <div class="form-row">
+          <div class="form-group-modal"><label>Project Name</label><input id="ps-name" value="${escHtml(p.name)}" /></div>
+          <div class="form-group-modal"><label>Domain</label><input id="ps-domain" value="${escHtml(p.domain)}" /></div>
+        </div>
+        <div class="form-group-modal"><label>Target Location</label>
+          <div style="display:flex;gap:8px"><input id="ps-location" value="${escHtml(p.target_location||'')}" style="flex:1" /><button class="btn-sm btn-ghost" onclick="resolveLocationSettings()">Resolve</button></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-modal"><label>Country (gl)</label><input id="ps-gl" value="${escHtml(p.gl||'')}" /></div>
+          <div class="form-group-modal"><label>Language (hl)</label><select id="ps-hl">
+            ${['en','ar','hi','fr','de','es'].map(l=>`<option ${p.hl===l?'selected':''}>${l}</option>`).join('')}
+          </select></div>
+        </div>
+        <div class="form-group-modal"><label>Device</label>
+          <select id="ps-device"><option ${p.device==='desktop'?'selected':''} value="desktop">Desktop</option><option ${p.device==='mobile'?'selected':''} value="mobile">Mobile</option></select>
+        </div>
+        <div class="form-group-modal"><label>SerpAPI Key</label><input id="ps-serpapi" value="${escHtml(p.serpapi_key||'')}" type="password" /></div>
+      </div>
+      <div class="tab-content" id="ps-tab-integrations">
+        <div class="form-group-modal"><label>GSC Site URL</label><input id="ps-gsc" value="${escHtml(p.gsc_site_url||'')}" /></div>
+        <div class="form-group-modal"><label>GA4 Property ID</label><input id="ps-ga4" value="${escHtml(p.ga4_property_id||'')}" /></div>
+        <div class="form-group-modal"><label>Google Service Account JSON</label><textarea id="ps-sajson" style="min-height:100px">${escHtml(p.google_sa_json||'')}</textarea></div>
+        <div class="form-row">
+          <div class="form-group-modal"><label>Report To</label><input id="ps-rto" value="${escHtml(p.report_to||'')}" /></div>
+          <div class="form-group-modal"><label>Report CC</label><input id="ps-rcc" value="${escHtml(p.report_cc||'')}" /></div>
+        </div>
+        <div class="form-group-modal"><label>OpenAI Key</label><input id="ps-oai" value="${escHtml(p.openai_key||'')}" type="password" /></div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <button class="btn-sm btn-accent" onclick="saveProjectSettings()">Save Changes</button>
+      </div>
+    </div>`;
+}
+
+function switchProjectSettingsTab(tab) {
+  document.querySelectorAll('#ps-tab-basic, #ps-tab-integrations').forEach(el => el.classList.remove('active'));
+  document.getElementById(`ps-tab-${tab}`).classList.add('active');
+  document.querySelectorAll('#main-content .tab-btn').forEach((el, i) => el.classList.toggle('active', (i===0&&tab==='basic')||(i===1&&tab==='integrations')));
+}
+
+async function saveProjectSettings() {
+  const p = state.currentProject;
+  const body = {
+    name: document.getElementById('ps-name').value.trim(),
+    domain: document.getElementById('ps-domain').value.trim(),
+    target_location: document.getElementById('ps-location').value.trim(),
+    gl: document.getElementById('ps-gl').value.trim(),
+    hl: document.getElementById('ps-hl').value,
+    device: document.getElementById('ps-device').value,
+    serpapi_key: document.getElementById('ps-serpapi').value.trim(),
+    gsc_site_url: document.getElementById('ps-gsc').value.trim(),
+    ga4_property_id: document.getElementById('ps-ga4').value.trim(),
+    google_sa_json: document.getElementById('ps-sajson').value.trim(),
+    report_to: document.getElementById('ps-rto').value.trim(),
+    report_cc: document.getElementById('ps-rcc').value.trim(),
+    openai_key: document.getElementById('ps-oai').value.trim(),
+  };
+  try {
+    await api('PUT', `/api/projects/${p.id}`, body);
+    Object.assign(state.currentProject, body);
+    // Update project in list
+    const idx = state.projects.findIndex(pr => pr.id === p.id);
+    if (idx >= 0) Object.assign(state.projects[idx], body);
+    toast('Project saved!', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function resolveLocationSettings() {
+  const loc = document.getElementById('ps-location').value.trim();
+  if (!loc) return;
+  try {
+    const res = await api('GET', `/api/resolve-location?query=${encodeURIComponent(loc)}`);
+    if (res?.ok) {
+      document.getElementById('ps-location').value = res.location;
+      document.getElementById('ps-gl').value = res.gl;
+      toast('Location resolved!', 'success');
+    }
+  } catch(e) { toast('Could not resolve location', 'error'); }
+}
+
+async function confirmDeleteProject() {
+  if (!confirm(`Delete project "${state.currentProject.name}"? This is permanent.`)) return;
+  try {
+    await api('DELETE', `/api/projects/${state.currentProject.id}`);
+    state.currentProject = null;
+    toast('Project deleted', 'info');
+    await loadProjects();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ============================================================
+// REPORTS PAGE
+// ============================================================
+async function renderReports(el) {
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Weekly Reports</div></div>
+    <div class="table-wrap" style="padding:28px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:10px">📧 Send Weekly SEO Report</div>
+      <p style="color:var(--text2);font-size:13px;margin-bottom:20px;line-height:1.7">
+        Sends a comprehensive weekly report covering rank tracking, keyword movement, Google Search Console & GA4 metrics, plus AI-powered insights to configured email addresses.
+      </p>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Current Report Config</div>
+        <div style="color:var(--text2);font-size:13px">
+          <div><b>To:</b> ${escHtml(state.currentProject?.report_to || 'Not configured')}</div>
+          <div style="margin-top:4px"><b>CC:</b> ${escHtml(state.currentProject?.report_cc || 'None')}</div>
+          <div style="margin-top:4px"><b>GSC:</b> ${state.currentProject?.gsc_site_url ? '✅ Configured' : '⚠️ Not configured'}</div>
+          <div style="margin-top:4px"><b>GA4:</b> ${state.currentProject?.ga4_property_id ? '✅ Configured' : '⚠️ Not configured'}</div>
+          <div style="margin-top:4px"><b>AI Insights:</b> ${state.currentProject?.openai_key ? '✅ OpenAI key set' : '⚠️ No key'}</div>
+        </div>
+      </div>
+      <button class="btn-sm btn-accent" style="padding:12px 28px" onclick="sendWeeklyReport()">📤 Send Weekly Report Now</button>
+      <span style="color:var(--text2);font-size:12px;margin-left:12px">Reports are sent for last full week (Mon–Sun)</span>
+    </div>`;
+}
+
+async function sendWeeklyReport() {
+  try {
+    toast('Sending report…', 'info');
+    const res = await api('POST', `/api/projects/${state.currentProject.id}/weekly-report`);
+    toast(res.message || 'Report sent!', 'success');
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  }
+}
+
+// ============================================================
+// PROJECT MODAL
+// ============================================================
+function openNewProjectModal() {
+  state.editProjectId = null;
+  document.getElementById('project-modal-title').textContent = 'New Project';
+  ['pm-name','pm-domain','pm-location','pm-gl','pm-serpapi','pm-gsc','pm-ga4','pm-sajson','pm-rto','pm-rcc','pm-oai'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('pm-hl').value = 'en';
+  document.getElementById('pm-device').value = 'desktop';
+  switchProjectTab('basic');
+  openModal('project-modal');
+}
+
+function switchProjectTab(tab) {
+  document.querySelectorAll('#project-modal .tab-btn').forEach((el,i) => el.classList.toggle('active', (i===0&&tab==='basic')||(i===1&&tab==='integrations')));
+  document.getElementById('project-tab-basic').classList.toggle('active', tab==='basic');
+  document.getElementById('project-tab-integrations').classList.toggle('active', tab==='integrations');
+}
+
+async function resolveLocation() {
+  const loc = document.getElementById('pm-location').value.trim();
+  if (!loc || !state.token) return;
+  try {
+    const res = await api('GET', `/api/resolve-location?query=${encodeURIComponent(loc)}`);
+    if (res?.ok) {
+      document.getElementById('pm-location').value = res.location;
+      document.getElementById('pm-gl').value = res.gl;
+      toast('Location resolved!', 'success');
+    }
+  } catch(e) {}
+}
+
+async function saveProject() {
+  const body = {
+    name: document.getElementById('pm-name').value.trim(),
+    domain: document.getElementById('pm-domain').value.trim(),
+    target_location: document.getElementById('pm-location').value.trim(),
+    gl: document.getElementById('pm-gl').value.trim() || 'us',
+    hl: document.getElementById('pm-hl').value,
+    device: document.getElementById('pm-device').value,
+    serpapi_key: document.getElementById('pm-serpapi').value.trim(),
+    gsc_site_url: document.getElementById('pm-gsc').value.trim(),
+    ga4_property_id: document.getElementById('pm-ga4').value.trim(),
+    google_sa_json: document.getElementById('pm-sajson').value.trim(),
+    report_to: document.getElementById('pm-rto').value.trim(),
+    report_cc: document.getElementById('pm-rcc').value.trim(),
+    openai_key: document.getElementById('pm-oai').value.trim(),
+  };
+  if (!body.name || !body.domain) { toast('Name and domain required', 'error'); return; }
+  try {
+    const res = await api('POST', '/api/projects', body);
+    closeModal('project-modal');
+    toast(`Project "${body.name}" created!`, 'success');
+    await loadProjects();
+    document.getElementById('project-select').value = res.id;
+    await selectProject(res.id);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ============================================================
+// GROUP MODAL
+// ============================================================
+function openGroupModal(editId=null, editName='') {
+  state.editGroupId = editId;
+  document.getElementById('gm-name').value = editName;
+  openModal('group-modal');
+}
+
+async function saveGroup() {
+  const name = document.getElementById('gm-name').value.trim();
+  if (!name) return;
+  try {
+    if (state.editGroupId) {
+      await api('PUT', `/api/projects/${state.currentProject.id}/groups/${state.editGroupId}`, {name});
+      toast('Group updated', 'success');
+    } else {
+      await api('POST', `/api/projects/${state.currentProject.id}/groups`, {name});
+      toast(`Group "${name}" created`, 'success');
+    }
+    closeModal('group-modal');
+    await loadGroups();
+    renderPage('keywords');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function deleteGroup(groupId) {
+  if (!confirm('Delete this group? Keywords will become ungrouped.')) return;
+  try {
+    await api('DELETE', `/api/projects/${state.currentProject.id}/groups/${groupId}`);
+    toast('Group deleted', 'info');
+    await loadGroups();
+    await loadKeywords();
+    renderPage('keywords');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ============================================================
+// KEYWORD MODAL
+// ============================================================
+function openKeywordModal() {
+  const sel = document.getElementById('kwm-group');
+  sel.innerHTML = '<option value="">No Group (Ungrouped)</option>' +
+    state.groups.map(g => `<option value="${g.id}">${escHtml(g.name)}</option>`).join('');
+  document.getElementById('kwm-keywords').value = '';
+  openModal('kw-modal');
+}
+
+async function saveKeywords() {
+  const text = document.getElementById('kwm-keywords').value;
+  const keywords = text.split('\n').map(s=>s.trim()).filter(Boolean);
+  if (!keywords.length) return;
+  const groupId = document.getElementById('kwm-group').value || null;
+  try {
+    const res = await api('POST', `/api/projects/${state.currentProject.id}/keywords`, {keywords, group_id: groupId ? parseInt(groupId) : null});
+    closeModal('kw-modal');
+    toast(`Added ${res.added} keywords`, 'success');
+    await loadKeywords();
+    renderPage('keywords');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function deleteKeyword(id) {
+  try {
+    await api('DELETE', `/api/projects/${state.currentProject.id}/keywords/${id}`);
+    toast('Keyword deleted', 'info');
+    await loadKeywords();
+    renderPage('keywords');
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function renderRankBadge(pos) {
+  if (!pos || pos === 0) return `<span class="rank-badge rank-nr">NR</span>`;
+  const cls = pos <= 3 ? 'rank-top3' : pos <= 10 ? 'rank-top10' : pos <= 20 ? 'rank-top20' : 'rank-low';
+  return `<span class="rank-badge ${cls}">${Math.round(pos)}</span>`;
+}
+
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('visible'); }
+function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('visible'); });
+});
+
+function toast(msg, type='info') {
+  const cont = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  cont.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+(async () => {
+  if (state.token) {
+    try {
+      const me = await api('GET', '/api/auth/me');
+      if (me) {
+        state.user = me;
+        document.getElementById('user-name').textContent = me.username;
+        document.getElementById('user-avatar').textContent = me.username[0].toUpperCase();
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('app').classList.add('visible');
+        await loadProjects();
+        return;
+      }
+    } catch(e) {}
+  }
+  document.getElementById('auth-screen').style.display = 'flex';
+})();
+</script>
+</body>
+</html>
+
+
+import os
+import re
+import io
+import csv
+import ssl
+import time
+import sqlite3
+import requests
+import tempfile
+import json
+import hashlib
+import secrets
+from datetime import datetime, date, timedelta, timezone
+from urllib.parse import urlparse
+from typing import Optional, List
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import HTMLResponse, StreamingResponse
+from pydantic import BaseModel
+from dotenv import load_dotenv
+from email.message import EmailMessage
+import smtplib
+import uvicorn
+
+load_dotenv()
+
+app = FastAPI(title="SEO Rank Tracker", version="2.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# CONFIG
+DATA_DIR = Path(os.getenv("DATA_DIR", "./data"))
+DATA_DIR.mkdir(exist_ok=True)
+
+MAIN_DB = DATA_DIR / "main.db"
+
+SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+SMTP_HOST = os.getenv("SMTP_HOST", "")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587") or "587")
+SMTP_USER = os.getenv("SMTP_USER", "")
+SMTP_PASS = os.getenv("SMTP_PASS", "")
+MAIL_FROM = os.getenv("MAIL_FROM", "")
+APP_BASE_URL = os.getenv("APP_BASE_URL", "").strip()
+PASSWORD_RESET_TTL_MINUTES = int(os.getenv("PASSWORD_RESET_TTL_MINUTES", "60") or "60")
+
+GOOGLE_OK = True
+try:
+    from google.oauth2 import service_account
+    from googleapiclient.discovery import build as gbuild
+    from google.analytics.data_v1beta import BetaAnalyticsDataClient
+    from google.analytics.data_v1beta.types import DateRange, Metric, Dimension, RunReportRequest
+except Exception:
+    GOOGLE_OK = False
+
+# MAIN DB 
+MAIN_SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    expires_at TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash TEXT UNIQUE NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+CREATE INDEX IF NOT EXISTS idx_pr_user ON password_resets(user_id);
+
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    target_location TEXT DEFAULT '',
+    gl TEXT DEFAULT 'us',
+    hl TEXT DEFAULT 'en',
+    device TEXT DEFAULT 'desktop',
+    gsc_site_url TEXT DEFAULT '',
+    ga4_property_id TEXT DEFAULT '',
+    google_sa_json TEXT DEFAULT '',
+    report_to TEXT DEFAULT '',
+    report_cc TEXT DEFAULT '',
+    serpapi_key TEXT DEFAULT '',
+    openai_key TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS keyword_groups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS keywords (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    group_id INTEGER,
+    keyword TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE,
+    FOREIGN KEY(group_id) REFERENCES keyword_groups(id) ON DELETE SET NULL,
+    UNIQUE(project_id, keyword)
+);
+
+CREATE TABLE IF NOT EXISTS weekly_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL,
+    period_start TEXT NOT NULL,
+    period_end TEXT NOT NULL,
+    prev_period_start TEXT NOT NULL,
+    prev_period_end TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    html_body TEXT NOT NULL,
+    rank_csv BLOB NOT NULL,
+    ga_csv BLOB DEFAULT NULL,
+    gsc_csv BLOB DEFAULT NULL,
+    created_at TEXT NOT NULL,
+    sent_to TEXT DEFAULT '',
+    sent_cc TEXT DEFAULT '',
+    FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE,
+    UNIQUE(project_id, period_start, period_end)
+);
+"""
+
+def get_main_db():
+    con = sqlite3.connect(str(MAIN_DB))
+    con.row_factory = sqlite3.Row
+    con.executescript(MAIN_SCHEMA)
+    con.commit()
+    return con
+
+#PROJECT DB (per-project rank history)
+RANK_SCHEMA = """
+CREATE TABLE IF NOT EXISTS daily_ranks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    checked_date TEXT NOT NULL,
+    keyword TEXT NOT NULL,
+    group_id INTEGER DEFAULT NULL,
+    location TEXT DEFAULT '',
+    gl TEXT DEFAULT '',
+    hl TEXT DEFAULT '',
+    device TEXT DEFAULT 'desktop',
+    position REAL DEFAULT 0,
+    url TEXT DEFAULT '',
+    source TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    UNIQUE(checked_date, keyword, location, gl, hl, device)
+);
+CREATE INDEX IF NOT EXISTS idx_dr_date ON daily_ranks(checked_date);
+CREATE INDEX IF NOT EXISTS idx_dr_keyword ON daily_ranks(keyword);
+"""
+
+def get_project_db(project_id: int):
+    db_path = DATA_DIR / f"project_{project_id}.db"
+    con = sqlite3.connect(str(db_path))
+    con.row_factory = sqlite3.Row
+    con.executescript(RANK_SCHEMA)
+    con.commit()
+    return con
+
+# AUTH HELPERS
+def hash_password(pw: str) -> str:
+    return hashlib.sha256(pw.encode()).hexdigest()
+
+def sha256_hex(s: str) -> str:
+    return hashlib.sha256((s or "").encode("utf-8")).hexdigest()
+
+def create_session(user_id: int) -> str:
+    token = secrets.token_hex(32)
+    expires = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
+    con = get_main_db()
+    try:
+        con.execute("INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,?)", (token, user_id, expires))
+        con.commit()
+    finally:
+        con.close()
+    return token
+
+def get_user_from_token(token: str) -> Optional[dict]:
+    if not token:
+        return None
+    con = get_main_db()
+    try:
+        row = con.execute(
+            "SELECT s.user_id, u.username, u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires_at > ?",
+            (token, datetime.now(timezone.utc).isoformat())
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        con.close()
+
+def require_auth(token: str = "") -> dict:
+    from fastapi import Header
+    return None  # placeholder - actual done via header
+
+# HELPERS
+def normalize_domain(domain: str) -> str:
+    d = (domain or "").strip().lower()
+    d = d.replace("https://", "").replace("http://", "").strip("/")
+    d = d.replace("www.", "")
+    return d
+
+def domain_match(target_domain: str, url: str) -> bool:
+    td = normalize_domain(target_domain)
+    raw = (url or "").strip()
+    if not raw:
+        return False
+    parsed = urlparse(raw)
+    netloc = (parsed.netloc or "").lower().replace("www.", "")
+    if not netloc:
+        netloc = normalize_domain(raw).split("/")[0]
+    return netloc == td or netloc.endswith("." + td)
+
+def safe_float(x) -> float:
+    try:
+        return float(x)
+    except Exception:
+        return 0.0
+
+def fmt_pos(p: float) -> str:
+    return f"{int(p)}" if p and p > 0 else "NR"
+
+def today_local() -> date:
+    return datetime.now().date()
+
+def last_full_week_range():
+    t = today_local()
+    days_since_sun = (t.weekday() - 6) % 7
+    last_sun = t - timedelta(days=days_since_sun or 7)
+    last_mon = last_sun - timedelta(days=6)
+    return last_mon, last_sun
+
+def last_completed_days_range(days: int = 7, end_offset_days: int = 1):
+    days = max(1, int(days or 7))
+    end_offset_days = max(0, int(end_offset_days or 0))
+    end_day = today_local() - timedelta(days=end_offset_days)
+    start_day = end_day - timedelta(days=days - 1)
+    return start_day, end_day
+
+def daterange(ws: date, we: date):
+    d = ws
+    out = []
+    while d <= we:
+        out.append(d)
+        d += timedelta(days=1)
+    return out
+
+def google_domain_from_gl(gl: str) -> str:
+    special = {
+        "us": "google.com","ae": "google.ae","in": "google.co.in",
+        "uk": "google.co.uk","gb": "google.co.uk","ca": "google.ca",
+        "au": "google.com.au","sa": "google.com.sa","qa": "google.com.qa",
+        "kw": "google.com.kw","om": "google.com.om","bh": "google.com.bh",
+    }
+    return special.get((gl or "").lower().strip(), "google.com")
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+# SERPAPI
+
+def resolve_location_serpapi(api_key: str, query: str) -> dict:
+    if not query.strip():
+        return {"ok": False, "location": "", "gl": ""}
+    try:
+        r = requests.get("https://serpapi.com/locations.json",
+            params={"q": query, "limit": 1, "api_key": api_key}, timeout=25)
+        r.raise_for_status()
+        data = r.json()
+        if not data:
+            return {"ok": False, "location": query, "gl": ""}
+        top = data[0]
+        canonical = top.get("canonical_name") or top.get("name") or query
+        gl = (top.get("country_code") or "").lower().strip()
+        return {"ok": True, "location": canonical, "gl": gl}
+    except Exception:
+        return {"ok": False, "location": query, "gl": ""}
+
+def serpapi_get_rank(serpapi_key, keyword, target_domain, gl, hl, device, location, top_n=100) -> dict:
+    google_domain = google_domain_from_gl(gl)
+    params = {
+        "api_key": serpapi_key, "engine": "google", "q": keyword,
+        "google_domain": google_domain, "gl": gl, "hl": hl, "num": 10, "device": device,
+    }
+    if location:
+        params["location"] = location
+
+    for start in range(0, min(top_n, 100), 10):
+        params["start"] = start
+        r = requests.get("https://serpapi.com/search.json", params=params, timeout=60)
+        r.raise_for_status()
+        data = r.json()
+        organic = data.get("organic_results", []) or []
+        for item in organic:
+            pos = item.get("position")
+            link = item.get("link") or item.get("url") or ""
+            if pos and link and domain_match(target_domain, link):
+                return {"position": float(pos), "url": link, "source": "organic"}
+        time.sleep(0.35)
+
+    return {"position": 0.0, "url": "", "source": "not_found"}
+
+# GOOGLE GSC + GA4
+
+def _google_creds(sa_json_str: str, scopes: list):
+    if not GOOGLE_OK:
+        raise RuntimeError("Google libraries missing")
+    info = json.loads(sa_json_str)
+    return service_account.Credentials.from_service_account_info(info, scopes=scopes)
+
+def gsc_totals(sa_json: str, site_url: str, start_date: str, end_date: str) -> dict:
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/webmasters.readonly"])
+    svc = gbuild("searchconsole", "v1", credentials=creds, cache_discovery=False)
+    body = {"startDate": start_date, "endDate": end_date, "dimensions": [], "rowLimit": 1}
+    resp = svc.searchanalytics().query(siteUrl=site_url, body=body).execute()
+    rows = resp.get("rows", []) or []
+    if not rows:
+        return {"clicks": 0, "impressions": 0, "ctr": 0.0, "position": 0.0}
+    r = rows[0]
+    return {"clicks": int(r.get("clicks", 0)), "impressions": int(r.get("impressions", 0)),
+            "ctr": float(r.get("ctr", 0.0)), "position": float(r.get("position", 0.0))}
+
+def gsc_top(sa_json: str, site_url: str, start_date: str, end_date: str, dim: str, limit: int = 10):
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/webmasters.readonly"])
+    svc = gbuild("searchconsole", "v1", credentials=creds, cache_discovery=False)
+    body = {"startDate": start_date, "endDate": end_date, "dimensions": [dim], "rowLimit": limit}
+    resp = svc.searchanalytics().query(siteUrl=site_url, body=body).execute()
+    out = []
+    for row in (resp.get("rows", []) or []):
+        keys = row.get("keys", [])
+        name = keys[0] if keys else ""
+        out.append({dim: name, "clicks": int(row.get("clicks",0)),
+            "impressions": int(row.get("impressions",0)),
+            "ctr": float(row.get("ctr",0.0)), "position": float(row.get("position",0.0))})
+    return out
+
+def gsc_daily(sa_json: str, site_url: str, start_date: str, end_date: str) -> list:
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/webmasters.readonly"])
+    svc = gbuild("searchconsole", "v1", credentials=creds, cache_discovery=False)
+    body = {"startDate": start_date, "endDate": end_date, "dimensions": ["date"], "rowLimit": 250}
+    resp = svc.searchanalytics().query(siteUrl=site_url, body=body).execute()
+    out = []
+    for row in (resp.get("rows", []) or []):
+        keys = row.get("keys", []) or []
+        day = keys[0] if keys else ""
+        out.append({
+            "date": day,
+            "clicks": int(row.get("clicks", 0)),
+            "impressions": int(row.get("impressions", 0)),
+            "ctr": float(row.get("ctr", 0.0)),
+            "position": float(row.get("position", 0.0)),
+        })
+    out.sort(key=lambda r: r["date"])
+    return out
+
+def ga4_totals(sa_json: str, property_id: str, start_date: str, end_date: str) -> dict:
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/analytics.readonly"])
+    client = BetaAnalyticsDataClient(credentials=creds)
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+        metrics=[Metric(name="totalUsers"), Metric(name="sessions"),
+            Metric(name="engagedSessions"), Metric(name="engagementRate"), Metric(name="conversions")],
+    )
+    resp = client.run_report(req)
+    if not resp.rows:
+        return {"users": 0, "sessions": 0, "engaged_sessions": 0, "engagement_rate": 0.0, "conversions": 0.0}
+    vals = resp.rows[0].metric_values
+    return {"users": int(vals[0].value or 0), "sessions": int(vals[1].value or 0),
+        "engaged_sessions": int(vals[2].value or 0), "engagement_rate": float(vals[3].value or 0.0),
+        "conversions": float(vals[4].value or 0.0)}
+
+def ga4_organic_sessions(sa_json: str, property_id: str, start_date: str, end_date: str) -> int:
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/analytics.readonly"])
+    client = BetaAnalyticsDataClient(credentials=creds)
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+        dimensions=[Dimension(name="sessionDefaultChannelGroup")],
+        metrics=[Metric(name="sessions")],
+    )
+    resp = client.run_report(req)
+    for row in resp.rows or []:
+        ch = row.dimension_values[0].value if row.dimension_values else ""
+        if (ch or "").lower() == "organic search":
+            return int(row.metric_values[0].value or 0)
+    return 0
+
+def ga4_daily(sa_json: str, property_id: str, start_date: str, end_date: str) -> list:
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/analytics.readonly"])
+    client = BetaAnalyticsDataClient(credentials=creds)
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+        dimensions=[Dimension(name="date")],
+        metrics=[Metric(name="sessions"), Metric(name="totalUsers")],
+    )
+    resp = client.run_report(req)
+    out = []
+    for row in resp.rows or []:
+        d = row.dimension_values[0].value if row.dimension_values else ""
+        sessions = int(row.metric_values[0].value or 0)
+        users = int(row.metric_values[1].value or 0)
+        out.append({"date": d, "sessions": sessions, "users": users})
+    out.sort(key=lambda r: r["date"])
+    return out
+
+def ga4_traffic_acquisition(sa_json: str, property_id: str, start_date: str, end_date: str, limit: int = 50) -> list:
+    creds = _google_creds(sa_json, ["https://www.googleapis.com/auth/analytics.readonly"])
+    client = BetaAnalyticsDataClient(credentials=creds)
+    req = RunReportRequest(
+        property=f"properties/{property_id}",
+        date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+        dimensions=[
+            Dimension(name="sessionDefaultChannelGroup"),
+            Dimension(name="sessionSource"),
+            Dimension(name="sessionMedium"),
+        ],
+        metrics=[
+            Metric(name="sessions"),
+            Metric(name="totalUsers"),
+            Metric(name="engagedSessions"),
+            Metric(name="conversions"),
+        ],
+        limit=limit,
+    )
+    resp = client.run_report(req)
+    out = []
+    for row in resp.rows or []:
+        dims = [dv.value for dv in (row.dimension_values or [])]
+        mets = [mv.value for mv in (row.metric_values or [])]
+        out.append({
+            "channel_group": dims[0] if len(dims) > 0 else "",
+            "source": dims[1] if len(dims) > 1 else "",
+            "medium": dims[2] if len(dims) > 2 else "",
+            "sessions": int(mets[0] or 0),
+            "users": int(mets[1] or 0),
+            "engaged_sessions": int(mets[2] or 0),
+            "conversions": float(mets[3] or 0.0),
+        })
+    out.sort(key=lambda r: (-r["sessions"], r["channel_group"], r["source"], r["medium"]))
+    return out
+
+# AI INSIGHTS
+
+def generate_llm_insights(payload_text: str, api_key: str) -> str:
+    if not api_key:
+        return ""
+    try:
+        from openai import OpenAI
+        client = OpenAI(api_key=api_key)
+        prompt = f"""You are an SEO analyst. Use ONLY the data provided below. Write a weekly SEO summary as HTML.
+
+Output:
+<h3>AI Insights</h3>
+<p>Key highlights...</p>
+<ul><li>...</li></ul>
+<h3>Next Week Action Plan</h3>
+<ul><li>...</li></ul>
+
+DATA:
+{payload_text}
+
+Return ONLY HTML.""".strip()
+
+        resp = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2,
+        )
+        s = resp.choices[0].message.content.strip()
+        s = re.sub(r"^```(?:html)?\s*", "", s, flags=re.I)
+        s = re.sub(r"\s*```$", "", s)
+        return s.strip()
+    except Exception:
+        return ""
+
+# =========================================================
+# EMAIL
+# =========================================================
+def send_email(subject: str, html_body: str, csv_bytes: bytes, csv_filename: str,
+               to_list: list, cc_list: list):
+    send_email_with_attachments(
+        subject=subject,
+        html_body=html_body,
+        to_list=to_list,
+        cc_list=cc_list,
+        attachments=[{"filename": csv_filename, "bytes": csv_bytes, "maintype": "text", "subtype": "csv"}],
+    )
+
+def send_email_with_attachments(
+    subject: str,
+    html_body: str,
+    to_list: list,
+    cc_list: list,
+    attachments: Optional[list] = None,
+    plain_body: str = "",
+):
+    if not (SMTP_HOST and SMTP_USER and SMTP_PASS and MAIL_FROM and to_list):
+        raise RuntimeError("SMTP settings missing")
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = MAIL_FROM
+    msg["To"] = ", ".join(to_list)
+    if cc_list:
+        msg["Cc"] = ", ".join(cc_list)
+
+    if not plain_body:
+        plain_body = "Please view this email in an HTML-capable email client."
+    msg.set_content(plain_body)
+    msg.add_alternative(html_body, subtype="html")
+
+    for att in attachments or []:
+        b = att.get("bytes") or b""
+        if not b:
+            continue
+        msg.add_attachment(
+            b,
+            maintype=att.get("maintype") or "application",
+            subtype=att.get("subtype") or "octet-stream",
+            filename=att.get("filename") or "attachment.bin",
+        )
+
+    context = ssl.create_default_context()
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as s:
+        s.starttls(context=context)
+        s.login(SMTP_USER, SMTP_PASS)
+        s.send_message(msg)
+
+# =========================================================
+# WEEKLY REPORT BUILDERS
+# =========================================================
+def build_matrix(rows: list, days: list) -> dict:
+    m = {}
+    for r in rows:
+        k = (r["keyword"], r.get("location",""), r.get("device","desktop"))
+        if k not in m:
+            m[k] = {}
+        m[k][r["checked_date"]] = {
+            "pos": safe_float(r.get("position")),
+            "url": r.get("url","") or "",
+        }
+    for k in list(m.keys()):
+        for d in days:
+            ds = d.isoformat()
+            if ds not in m[k]:
+                m[k][ds] = {"pos": 0.0, "url": ""}
+    return m
+
+def best_pos_for_period(daymap: dict) -> float:
+    vals = [v["pos"] for v in daymap.values() if v["pos"] and v["pos"] > 0]
+    return min(vals) if vals else 0.0
+
+def summarize_week(matrix: dict, expected_keywords: int) -> dict:
+    best_positions = []
+    for _, dm in matrix.items():
+        bp = best_pos_for_period(dm)
+        if bp > 0:
+            best_positions.append(bp)
+    return {
+        "keywords_tracked": expected_keywords,
+        "ranked_keywords": len(best_positions),
+        "top3": sum(1 for p in best_positions if p <= 3),
+        "top10": sum(1 for p in best_positions if p <= 10),
+        "top20": sum(1 for p in best_positions if p <= 20),
+        "avg_best_position": (sum(best_positions)/len(best_positions)) if best_positions else 0.0,
+    }
+
+def movers_vs_prev(curr_matrix: dict, prev_matrix: dict, limit=20):
+    movers = []
+    keys = set(curr_matrix.keys()) | set(prev_matrix.keys())
+    for k in keys:
+        cb = best_pos_for_period(curr_matrix.get(k, {})) if k in curr_matrix else 0.0
+        pb = best_pos_for_period(prev_matrix.get(k, {})) if k in prev_matrix else 0.0
+        if cb > 0 and pb > 0:
+            delta = cb - pb
+        elif cb > 0 and pb == 0:
+            delta = -9999
+        elif cb == 0 and pb > 0:
+            delta = 9999
+        else:
+            delta = 0.0
+        movers.append({"keyword": k[0], "location": k[1], "device": k[2],
+            "prev_best": pb, "curr_best": cb, "delta": delta})
+    ups = sorted([m for m in movers if m["delta"] < 0], key=lambda x: x["delta"])[:limit]
+    downs = sorted([m for m in movers if m["delta"] > 0], key=lambda x: x["delta"], reverse=True)[:limit]
+    return ups, downs
+
+def build_weekly_csv(ws, we, prev_ws, prev_we, curr_days, curr_matrix, prev_matrix) -> bytes:
+    output = io.StringIO()
+    writer = csv.writer(output)
+    headers = ["prev_week_start","prev_week_end","curr_week_start","curr_week_end",
+        "keyword","location","device","prev_best","curr_best","trend","delta"
+    ] + [d.isoformat() for d in curr_days]
+    writer.writerow(headers)
+    keys = sorted(set(curr_matrix.keys()) | set(prev_matrix.keys()), key=lambda x: (x[0].lower(), x[1].lower()))
+    for k in keys:
+        kw, loc, dev = k
+        curr_dm = curr_matrix.get(k, {})
+        prev_dm = prev_matrix.get(k, {})
+        curr_best = best_pos_for_period(curr_dm)
+        prev_best = best_pos_for_period(prev_dm)
+        if curr_best > 0 and prev_best > 0:
+            delta_val = int(curr_best - prev_best)
+            trend = "UP" if delta_val < 0 else ("DOWN" if delta_val > 0 else "SAME")
+            delta = str(delta_val)
+        elif curr_best > 0:
+            delta, trend = "NEW", "UP"
+        elif prev_best > 0:
+            delta, trend = "LOST", "DOWN"
+        else:
+            delta, trend = "0", "SAME"
+        row = [prev_ws.isoformat(), prev_we.isoformat(), ws.isoformat(), we.isoformat(),
+            kw, loc, dev,
+            int(prev_best) if prev_best > 0 else "NR",
+            int(curr_best) if curr_best > 0 else "NR",
+            trend, delta,
+        ]
+        for d in curr_days:
+            p = safe_float(curr_dm.get(d.isoformat(), {}).get("pos", 0.0))
+            row.append(int(p) if p > 0 else "NR")
+        writer.writerow(row)
+    return output.getvalue().encode("utf-8")
+
+def build_ga4_acquisition_csv(ws: date, we: date, rows: list) -> bytes:
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["period_start", "period_end", "channel_group", "source", "medium", "sessions", "users", "engaged_sessions", "conversions"])
+    for r in rows or []:
+        writer.writerow([
+            ws.isoformat(),
+            we.isoformat(),
+            r.get("channel_group", ""),
+            r.get("source", ""),
+            r.get("medium", ""),
+            int(r.get("sessions", 0) or 0),
+            int(r.get("users", 0) or 0),
+            int(r.get("engaged_sessions", 0) or 0),
+            r.get("conversions", 0.0),
+        ])
+    return output.getvalue().encode("utf-8")
+
+def build_gsc_daily_csv(ws: date, we: date, rows: list) -> bytes:
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["period_start", "period_end", "date", "clicks", "impressions", "ctr", "avg_position"])
+    for r in rows or []:
+        writer.writerow([
+            ws.isoformat(),
+            we.isoformat(),
+            r.get("date", ""),
+            int(r.get("clicks", 0) or 0),
+            int(r.get("impressions", 0) or 0),
+            float(r.get("ctr", 0.0) or 0.0),
+            float(r.get("position", 0.0) or 0.0),
+        ])
+    return output.getvalue().encode("utf-8")
+
+# PYDANTIC MODELS
+class RegisterRequest(BaseModel):
+    username: str
+    email: str
+    password: str
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+class ProjectCreate(BaseModel):
+    name: str
+    domain: str
+    target_location: str = ""
+    gl: str = "us"
+    hl: str = "en"
+    device: str = "desktop"
+    gsc_site_url: str = ""
+    ga4_property_id: str = ""
+    google_sa_json: str = ""
+    report_to: str = ""
+    report_cc: str = ""
+    serpapi_key: str = ""
+    openai_key: str = ""
+
+class ProjectUpdate(ProjectCreate):
+    pass
+
+class GroupCreate(BaseModel):
+    name: str
+
+class KeywordAdd(BaseModel):
+    keywords: List[str]
+    group_id: Optional[int] = None
+
+class KeywordMove(BaseModel):
+    keyword_ids: List[int]
+    group_id: Optional[int] = None
+
+class FetchRequest(BaseModel):
+    keyword_ids: Optional[List[int]] = None
+    fetch_date: Optional[str] = None
+    device: Optional[str] = None
+
+# AUTH ROUTES
+def get_token_from_header(authorization: str = "") -> str:
+    if authorization.startswith("Bearer "):
+        return authorization[7:]
+    return authorization
+
+from fastapi import Header
+
+def auth_required(authorization: str = Header(default="")):
+    token = authorization.replace("Bearer ", "").strip()
+    user = get_user_from_token(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return user
+
+@app.post("/api/auth/register")
+def register(req: RegisterRequest):
+    con = get_main_db()
+    try:
+        existing = con.execute("SELECT id FROM users WHERE username=? OR email=?", (req.username, req.email)).fetchone()
+        if existing:
+            raise HTTPException(400, "Username or email already exists")
+        pw_hash = hash_password(req.password)
+        con.execute("INSERT INTO users (username,email,password_hash,created_at) VALUES (?,?,?,?)",
+            (req.username, req.email, pw_hash, utc_now_iso()))
+        con.commit()
+        user = con.execute("SELECT id FROM users WHERE username=?", (req.username,)).fetchone()
+        token = create_session(user["id"])
+        return {"token": token, "username": req.username}
+    finally:
+        con.close()
+
+@app.post("/api/auth/login")
+def login(req: LoginRequest):
+    con = get_main_db()
+    try:
+        user = con.execute("SELECT id,username,password_hash FROM users WHERE username=?", (req.username,)).fetchone()
+        if not user or user["password_hash"] != hash_password(req.password):
+            raise HTTPException(401, "Invalid credentials")
+        token = create_session(user["id"])
+        return {"token": token, "username": user["username"], "user_id": user["id"]}
+    finally:
+        con.close()
+
+@app.post("/api/auth/forgot-password")
+def forgot_password(req: ForgotPasswordRequest, request: Request, background_tasks: BackgroundTasks):
+    email = (req.email or "").strip().lower()
+    if not email or "@" not in email or len(email) > 255:
+        return {"ok": True}
+
+    con = get_main_db()
+    try:
+        user = con.execute("SELECT id, username, email FROM users WHERE lower(email)=lower(?)", (email,)).fetchone()
+        if not user:
+            return {"ok": True}
+
+        token = secrets.token_urlsafe(32)
+        token_hash = sha256_hex(token)
+        expires_at = (datetime.now(timezone.utc) + timedelta(minutes=PASSWORD_RESET_TTL_MINUTES)).isoformat()
+
+        con.execute("UPDATE password_resets SET used_at=? WHERE user_id=? AND used_at IS NULL", (utc_now_iso(), user["id"]))
+        con.execute(
+            "INSERT INTO password_resets (user_id, token_hash, expires_at, created_at) VALUES (?,?,?,?)",
+            (user["id"], token_hash, expires_at, utc_now_iso()),
+        )
+        con.commit()
+
+        base = APP_BASE_URL.rstrip("/")
+        if not base:
+            base = str(request.base_url).rstrip("/")
+        reset_link = f"{base}/reset-password?token={token}"
+
+        subject = "Password reset request — RankPulse"
+        html = f"""<html><body style="font-family:Arial,Helvetica,sans-serif">
+<p>Dear {user['username']},</p>
+<p>We received a request to reset your RankPulse password for <b>{user['email']}</b>.</p>
+<p><a href="{reset_link}" style="display:inline-block;padding:10px 14px;background:#4f7ef8;color:#fff;text-decoration:none;border-radius:6px">Reset password</a></p>
+<p>This link expires in {PASSWORD_RESET_TTL_MINUTES} minutes. If you didn’t request this, you can ignore this email.</p>
+<p>Thanks,<br/>RankPulse</p>
+</body></html>"""
+        plain = f"Reset your RankPulse password: {reset_link}\n\nThis link expires in {PASSWORD_RESET_TTL_MINUTES} minutes."
+        background_tasks.add_task(send_email_with_attachments, subject, html, [user["email"]], [], [], plain)
+        return {"ok": True}
+    finally:
+        con.close()
+
+@app.post("/api/auth/reset-password")
+def reset_password(req: ResetPasswordRequest):
+    token = (req.token or "").strip()
+    new_password = (req.new_password or "").strip()
+    if len(token) < 20 or len(new_password) < 8:
+        raise HTTPException(400, "Invalid token or password too short")
+
+    token_hash = sha256_hex(token)
+    con = get_main_db()
+    try:
+        row = con.execute(
+            "SELECT id, user_id, expires_at, used_at FROM password_resets WHERE token_hash=?",
+            (token_hash,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(400, "Invalid or expired token")
+        if row["used_at"]:
+            raise HTTPException(400, "Token already used")
+        try:
+            exp = datetime.fromisoformat(row["expires_at"])
+        except Exception:
+            raise HTTPException(400, "Token expired")
+        if exp <= datetime.now(timezone.utc):
+            raise HTTPException(400, "Token expired")
+
+        con.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_password(new_password), row["user_id"]))
+        con.execute("UPDATE password_resets SET used_at=? WHERE id=?", (utc_now_iso(), row["id"]))
+        con.execute("DELETE FROM sessions WHERE user_id=?", (row["user_id"],))
+        con.commit()
+        return {"ok": True}
+    finally:
+        con.close()
+
+@app.post("/api/auth/logout")
+def logout(user=Depends(auth_required), authorization: str = Header(default="")):
+    token = authorization.replace("Bearer ", "").strip()
+    con = get_main_db()
+    try:
+        con.execute("DELETE FROM sessions WHERE token=?", (token,))
+        con.commit()
+    finally:
+        con.close()
+    return {"ok": True}
+
+@app.get("/api/auth/me")
+def me(user=Depends(auth_required)):
+    return user
+
+@app.get("/forgot-password", response_class=HTMLResponse)
+def forgot_password_page():
+    return """<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Forgot Password — RankPulse</title>
+<style>body{font-family:Arial,Helvetica,sans-serif;background:#0b1220;color:#e7ecff;margin:0;padding:28px} .card{max-width:520px;margin:0 auto;background:#111a2e;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px} input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b1220;color:#e7ecff} button{margin-top:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:#4f7ef8;color:white;font-weight:700;cursor:pointer} .hint{color:#a8b3d8;font-size:13px}</style>
+</head><body><div class="card">
+<h2 style="margin:0 0 6px">Forgot your password?</h2>
+<p class="hint" style="margin:0 0 14px">Enter your account email and we’ll send you a reset link.</p>
+<input id="email" type="email" placeholder="you@company.com"/>
+<button onclick="go()">Send reset link</button>
+<p id="msg" class="hint" style="margin-top:14px"></p>
+</div>
+<script>
+async function go(){
+  const email=document.getElementById('email').value.trim();
+  const r=await fetch('/api/auth/forgot-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+  if(r.ok){ document.getElementById('msg').textContent='If that email exists, a reset link has been sent.'; }
+  else{ document.getElementById('msg').textContent='Could not send reset email. Please try again.'; }
+}
+</script></body></html>"""
+
+@app.get("/reset-password", response_class=HTMLResponse)
+def reset_password_page(token: str = ""):
+    token = (token or "").strip()
+    safe_token = token.replace('"', "").replace("'", "")
+    return f"""<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Reset Password — RankPulse</title>
+<style>body{{font-family:Arial,Helvetica,sans-serif;background:#0b1220;color:#e7ecff;margin:0;padding:28px}} .card{{max-width:520px;margin:0 auto;background:#111a2e;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:22px}} input{{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0b1220;color:#e7ecff}} button{{margin-top:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:#4f7ef8;color:white;font-weight:700;cursor:pointer}} .hint{{color:#a8b3d8;font-size:13px}}</style>
+</head><body><div class="card">
+<h2 style="margin:0 0 6px">Create a new password</h2>
+<p class="hint" style="margin:0 0 14px">Choose a strong password (min 8 characters).</p>
+<input id="pw" type="password" placeholder="New password"/>
+<button onclick="go()">Update password</button>
+<p id="msg" class="hint" style="margin-top:14px"></p>
+</div>
+<script>
+const token="{safe_token}";
+async function go(){{
+  const new_password=document.getElementById('pw').value;
+  const r=await fetch('/api/auth/reset-password',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{token,new_password}})}});
+  if(r.ok){{ document.getElementById('msg').textContent='Password updated. You can now sign in.'; }}
+  else{{ const t=await r.text(); document.getElementById('msg').textContent='Reset failed: '+t; }}
+}}
+</script></body></html>"""
+
+# PROJECT ROUTES
+@app.get("/api/projects")
+def list_projects(user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        rows = con.execute("SELECT id,name,domain,target_location,gl,hl,device,created_at FROM projects WHERE user_id=? ORDER BY created_at DESC", (user["user_id"],)).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+@app.post("/api/projects")
+def create_project(req: ProjectCreate, user=Depends(auth_required)):
+    domain = normalize_domain(req.domain)
+    con = get_main_db()
+    try:
+        con.execute(
+            "INSERT INTO projects (user_id,name,domain,target_location,gl,hl,device,gsc_site_url,ga4_property_id,google_sa_json,report_to,report_cc,serpapi_key,openai_key,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (user["user_id"], req.name, domain, req.target_location, req.gl, req.hl, req.device,
+             req.gsc_site_url, req.ga4_property_id, req.google_sa_json, req.report_to, req.report_cc,
+             req.serpapi_key, req.openai_key, utc_now_iso())
+        )
+        con.commit()
+        pid = con.execute("SELECT last_insert_rowid()").fetchone()[0]
+        # init project db
+        pdb = get_project_db(pid)
+        pdb.close()
+        return {"id": pid, "name": req.name, "domain": domain}
+    finally:
+        con.close()
+
+@app.get("/api/projects/{project_id}")
+def get_project(project_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        row = con.execute("SELECT * FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        if not row:
+            raise HTTPException(404, "Project not found")
+        return dict(row)
+    finally:
+        con.close()
+
+@app.put("/api/projects/{project_id}")
+def update_project(project_id: int, req: ProjectUpdate, user=Depends(auth_required)):
+    domain = normalize_domain(req.domain)
+    con = get_main_db()
+    try:
+        row = con.execute("SELECT id FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        if not row:
+            raise HTTPException(404, "Project not found")
+        con.execute(
+            "UPDATE projects SET name=?,domain=?,target_location=?,gl=?,hl=?,device=?,gsc_site_url=?,ga4_property_id=?,google_sa_json=?,report_to=?,report_cc=?,serpapi_key=?,openai_key=? WHERE id=?",
+            (req.name, domain, req.target_location, req.gl, req.hl, req.device,
+             req.gsc_site_url, req.ga4_property_id, req.google_sa_json, req.report_to, req.report_cc,
+             req.serpapi_key, req.openai_key, project_id)
+        )
+        con.commit()
+        return {"ok": True}
+    finally:
+        con.close()
+
+@app.delete("/api/projects/{project_id}")
+def delete_project(project_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        row = con.execute("SELECT id FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        if not row:
+            raise HTTPException(404, "Project not found")
+        con.execute("DELETE FROM projects WHERE id=?", (project_id,))
+        con.execute("DELETE FROM keyword_groups WHERE project_id=?", (project_id,))
+        con.execute("DELETE FROM keywords WHERE project_id=?", (project_id,))
+        con.commit()
+        db_path = DATA_DIR / f"project_{project_id}.db"
+        if db_path.exists():
+            db_path.unlink()
+        return {"ok": True}
+    finally:
+        con.close()
+
+# KEYWORD GROUP ROUTES
+def _check_project_access(project_id: int, user_id: int, con):
+    row = con.execute("SELECT id FROM projects WHERE id=? AND user_id=?", (project_id, user_id)).fetchone()
+    if not row:
+        raise HTTPException(404, "Project not found")
+
+@app.get("/api/projects/{project_id}/groups")
+def list_groups(project_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        rows = con.execute("SELECT * FROM keyword_groups WHERE project_id=? ORDER BY name", (project_id,)).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+@app.post("/api/projects/{project_id}/groups")
+def create_group(project_id: int, req: GroupCreate, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        con.execute("INSERT INTO keyword_groups (project_id,name,created_at) VALUES (?,?,?)", (project_id, req.name, utc_now_iso()))
+        con.commit()
+        gid = con.execute("SELECT last_insert_rowid()").fetchone()[0]
+        return {"id": gid, "name": req.name, "project_id": project_id}
+    finally:
+        con.close()
+
+@app.put("/api/projects/{project_id}/groups/{group_id}")
+def update_group(project_id: int, group_id: int, req: GroupCreate, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        con.execute("UPDATE keyword_groups SET name=? WHERE id=? AND project_id=?", (req.name, group_id, project_id))
+        con.commit()
+        return {"ok": True}
+    finally:
+        con.close()
+
+@app.delete("/api/projects/{project_id}/groups/{group_id}")
+def delete_group(project_id: int, group_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        con.execute("UPDATE keywords SET group_id=NULL WHERE group_id=? AND project_id=?", (group_id, project_id))
+        con.execute("DELETE FROM keyword_groups WHERE id=? AND project_id=?", (group_id, project_id))
+        con.commit()
+        return {"ok": True}
+    finally:
+        con.close()
+
+# KEYWORD ROUTES
+@app.get("/api/projects/{project_id}/keywords")
+def list_keywords(project_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        rows = con.execute(
+            "SELECT k.id, k.keyword, k.group_id, g.name as group_name, k.created_at FROM keywords k LEFT JOIN keyword_groups g ON g.id=k.group_id WHERE k.project_id=? ORDER BY k.keyword",
+            (project_id,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+@app.post("/api/projects/{project_id}/keywords")
+def add_keywords(project_id: int, req: KeywordAdd, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        added = 0
+        for kw in req.keywords:
+            kw = kw.strip()
+            if not kw:
+                continue
+            try:
+                con.execute("INSERT INTO keywords (project_id,group_id,keyword,created_at) VALUES (?,?,?,?)",
+                    (project_id, req.group_id, kw, utc_now_iso()))
+                added += 1
+            except sqlite3.IntegrityError:
+                pass
+        con.commit()
+        return {"added": added}
+    finally:
+        con.close()
+
+@app.delete("/api/projects/{project_id}/keywords/{keyword_id}")
+def delete_keyword(project_id: int, keyword_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        con.execute("DELETE FROM keywords WHERE id=? AND project_id=?", (keyword_id, project_id))
+        con.commit()
+        return {"ok": True}
+    finally:
+        con.close()
+
+@app.post("/api/projects/{project_id}/keywords/move")
+def move_keywords(project_id: int, req: KeywordMove, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        for kid in req.keyword_ids:
+            con.execute("UPDATE keywords SET group_id=? WHERE id=? AND project_id=?", (req.group_id, kid, project_id))
+        con.commit()
+        return {"ok": True}
+    finally:
+        con.close()
+
+# RANK FETCH
+fetch_status = {}
+
+@app.post("/api/projects/{project_id}/fetch")
+def start_fetch(project_id: int, req: FetchRequest, background_tasks: BackgroundTasks, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        project = con.execute("SELECT * FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        if not project:
+            raise HTTPException(404, "Project not found")
+        project = dict(project)
+
+        api_key = SERPAPI_KEY or project.get("serpapi_key")
+        if not api_key:
+            raise HTTPException(400, "No SerpAPI key configured")
+
+        # Get keywords
+        if req.keyword_ids:
+            kw_rows = con.execute(
+                f"SELECT id, keyword, group_id FROM keywords WHERE project_id=? AND id IN ({','.join(['?']*len(req.keyword_ids))})",
+                [project_id] + req.keyword_ids
+            ).fetchall()
+        else:
+            kw_rows = con.execute("SELECT id, keyword, group_id FROM keywords WHERE project_id=?", (project_id,)).fetchall()
+
+        keywords_list = [dict(r) for r in kw_rows]
+        fetch_date = req.fetch_date or today_local().isoformat()
+        device = (req.device or project.get("device") or "desktop").strip().lower()
+        if device not in ("desktop", "mobile"):
+            device = (project.get("device") or "desktop").strip().lower() or "desktop"
+
+        task_id = f"{project_id}_{fetch_date}_{utc_now_iso()}"
+        fetch_status[task_id] = {"status": "running", "total": len(keywords_list), "done": 0, "results": []}
+
+        background_tasks.add_task(run_fetch_task, task_id, project, keywords_list, fetch_date, api_key, device)
+        return {"task_id": task_id, "total": len(keywords_list)}
+    finally:
+        con.close()
+
+def run_fetch_task(task_id: str, project: dict, keywords_list: list, fetch_date: str, api_key: str, device: str):
+    pdb = get_project_db(project["id"])
+    try:
+        results = []
+        for i, kw_row in enumerate(keywords_list):
+            kw = kw_row["keyword"]
+            try:
+                res = serpapi_get_rank(
+                    serpapi_key=api_key,
+                    keyword=kw,
+                    target_domain=project["domain"],
+                    gl=project["gl"],
+                    hl=project["hl"],
+                    device=device,
+                    location=project["target_location"],
+                    top_n=100
+                )
+            except Exception as e:
+                res = {"position": 0.0, "url": "", "source": f"error:{type(e).__name__}"}
+
+            pdb.execute(
+                """INSERT INTO daily_ranks (checked_date, keyword, group_id, location, gl, hl, device, position, url, source, created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(checked_date, keyword, location, gl, hl, device)
+                   DO UPDATE SET position=excluded.position, url=excluded.url, source=excluded.source, group_id=excluded.group_id, created_at=excluded.created_at""",
+                (fetch_date, kw, kw_row.get("group_id"), project["target_location"],
+                 project["gl"], project["hl"], device,
+                 float(res["position"] or 0), res["url"] or "", res.get("source",""), utc_now_iso())
+            )
+            pdb.commit()
+
+            results.append({"keyword": kw, "position": res["position"], "url": res["url"], "source": res.get("source","")})
+            fetch_status[task_id]["done"] = i + 1
+            fetch_status[task_id]["results"] = results
+            time.sleep(0.5)
+
+        fetch_status[task_id]["status"] = "done"
+    except Exception as e:
+        fetch_status[task_id]["status"] = f"error: {e}"
+    finally:
+        pdb.close()
+
+@app.get("/api/projects/{project_id}/fetch/status/{task_id}")
+def fetch_task_status(project_id: int, task_id: str, user=Depends(auth_required)):
+    if task_id not in fetch_status:
+        raise HTTPException(404, "Task not found")
+    return fetch_status[task_id]
+
+# RANK DATA ROUTES
+@app.get("/api/projects/{project_id}/ranks/dates")
+def list_rank_dates(project_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+    finally:
+        con.close()
+    pdb = get_project_db(project_id)
+    try:
+        rows = pdb.execute(
+            "SELECT checked_date, COUNT(*) as cnt FROM daily_ranks GROUP BY checked_date ORDER BY checked_date ASC"
+        ).fetchall()
+        return [{"date": r["checked_date"], "count": r["cnt"]} for r in rows]
+    finally:
+        pdb.close()
+
+@app.get("/api/projects/{project_id}/ranks")
+def get_ranks(project_id: int, date_from: str = "", date_to: str = "", device: str = "", user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        proj = con.execute("SELECT device FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        default_device = (proj["device"] if proj else "desktop") or "desktop"
+        device_filter = (device or "").strip().lower() or default_device.strip().lower()
+        if device_filter not in ("desktop", "mobile", "all"):
+            device_filter = default_device.strip().lower()
+        # Get keyword group mapping
+        kw_groups = {}
+        for r in con.execute("SELECT k.keyword, g.name as group_name, k.group_id FROM keywords k LEFT JOIN keyword_groups g ON g.id=k.group_id WHERE k.project_id=?", (project_id,)).fetchall():
+            kw_groups[r["keyword"]] = {"group_id": r["group_id"], "group_name": r["group_name"]}
+    finally:
+        con.close()
+
+    pdb = get_project_db(project_id)
+    try:
+        device_sql = "" if device_filter == "all" else " AND device=?"
+        if date_from and date_to:
+            params = [date_from, date_to] + ([] if device_filter == "all" else [device_filter])
+            rows = pdb.execute(
+                "SELECT * FROM daily_ranks WHERE checked_date>=? AND checked_date<=?" + device_sql + " ORDER BY checked_date ASC, keyword ASC",
+                params
+            ).fetchall()
+        elif date_from:
+            params = [date_from] + ([] if device_filter == "all" else [device_filter])
+            rows = pdb.execute(
+                "SELECT * FROM daily_ranks WHERE checked_date=?" + device_sql + " ORDER BY keyword ASC",
+                params
+            ).fetchall()
+        else:
+            params = ([] if device_filter == "all" else [device_filter])
+            rows = pdb.execute(
+                "SELECT * FROM daily_ranks WHERE 1=1" + device_sql + " ORDER BY checked_date ASC, keyword ASC",
+                params
+            ).fetchall()
+
+        result = []
+        for r in rows:
+            d = dict(r)
+            kw = d["keyword"]
+            d["group_name"] = kw_groups.get(kw, {}).get("group_name", "Ungrouped")
+            result.append(d)
+        return result
+    finally:
+        pdb.close()
+
+@app.get("/api/projects/{project_id}/ranks/trend")
+def get_rank_trend(project_id: int, keyword: str = "", days: int = 30, device: str = "", user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        proj = con.execute("SELECT device FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        default_device = (proj["device"] if proj else "desktop") or "desktop"
+        device_filter = (device or "").strip().lower() or default_device.strip().lower()
+        if device_filter not in ("desktop", "mobile", "all"):
+            device_filter = default_device.strip().lower()
+    finally:
+        con.close()
+    pdb = get_project_db(project_id)
+    try:
+        since = (today_local() - timedelta(days=days)).isoformat()
+        device_sql = "" if device_filter == "all" else " AND device=?"
+        if keyword:
+            params = [keyword, since] + ([] if device_filter == "all" else [device_filter])
+            rows = pdb.execute(
+                "SELECT checked_date, keyword, position, device FROM daily_ranks WHERE keyword=? AND checked_date>=?" + device_sql + " ORDER BY checked_date ASC",
+                params
+            ).fetchall()
+        else:
+            params = [since] + ([] if device_filter == "all" else [device_filter])
+            rows = pdb.execute(
+                "SELECT checked_date, keyword, position, device FROM daily_ranks WHERE checked_date>=?" + device_sql + " ORDER BY checked_date ASC, keyword ASC",
+                params
+            ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        pdb.close()
+
+@app.get("/api/projects/{project_id}/ranks/compare")
+def compare_dates(project_id: int, date1: str, date2: str, device: str = "", user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        proj = con.execute("SELECT device FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        default_device = (proj["device"] if proj else "desktop") or "desktop"
+        device_filter = (device or "").strip().lower() or default_device.strip().lower()
+        if device_filter not in ("desktop", "mobile", "all"):
+            device_filter = default_device.strip().lower()
+        kw_groups = {}
+        for r in con.execute("SELECT k.keyword, g.name as group_name FROM keywords k LEFT JOIN keyword_groups g ON g.id=k.group_id WHERE k.project_id=?", (project_id,)).fetchall():
+            kw_groups[r["keyword"]] = r["group_name"] or "Ungrouped"
+    finally:
+        con.close()
+
+    pdb = get_project_db(project_id)
+    try:
+        device_sql = "" if device_filter == "all" else " AND device=?"
+        p1 = [date1] + ([] if device_filter == "all" else [device_filter])
+        p2 = [date2] + ([] if device_filter == "all" else [device_filter])
+        q1 = "SELECT * FROM daily_ranks WHERE checked_date=?" + device_sql
+        q2 = "SELECT * FROM daily_ranks WHERE checked_date=?" + device_sql
+        rows1 = [dict(r) for r in pdb.execute(q1, p1).fetchall()]
+        rows2 = [dict(r) for r in pdb.execute(q2, p2).fetchall()]
+
+        if device_filter == "all":
+            r1_rows = {(r["keyword"], r.get("device", "")): r for r in rows1}
+            r2_rows = {(r["keyword"], r.get("device", "")): r for r in rows2}
+            all_kws = sorted(set(r1_rows.keys()) | set(r2_rows.keys()), key=lambda x: (x[0].lower(), x[1].lower()))
+        else:
+            r1_rows = {r["keyword"]: r for r in rows1}
+            r2_rows = {r["keyword"]: r for r in rows2}
+            all_kws = sorted(set(r1_rows.keys()) | set(r2_rows.keys()))
+
+        result = []
+        for key in all_kws:
+            if device_filter == "all":
+                kw, dev = key
+            else:
+                kw, dev = key, device_filter
+            d1 = r1_rows.get(key, {}) if device_filter == "all" else r1_rows.get(kw, {})
+            d2 = r2_rows.get(key, {}) if device_filter == "all" else r2_rows.get(kw, {})
+            p1 = safe_float(d1.get("position", 0))
+            p2 = safe_float(d2.get("position", 0))
+
+            if p1 > 0 and p2 > 0:
+                delta = int(p2 - p1)
+                if delta < 0:
+                    trend = "up"
+                elif delta > 0:
+                    trend = "down"
+                else:
+                    trend = "same"
+            elif p1 == 0 and p2 > 0:
+                delta = None
+                trend = "new"
+            elif p1 > 0 and p2 == 0:
+                delta = None
+                trend = "lost"
+            else:
+                delta = None
+                trend = "nr"
+
+            result.append({
+                "keyword": kw,
+                "device": dev,
+                "group_name": kw_groups.get(kw, "Ungrouped"),
+                "pos_date1": int(p1) if p1 > 0 else None,
+                "pos_date2": int(p2) if p2 > 0 else None,
+                "delta": delta,
+                "trend": trend,
+                "url": d2.get("url","") or d1.get("url",""),
+            })
+        return result
+    finally:
+        pdb.close()
+
+# WEEKLY REPORT
+@app.post("/api/projects/{project_id}/weekly-report")
+def send_weekly_report(project_id: int, user=Depends(auth_required), days: int = 7, end_offset_days: int = 1, period_end: str = ""):
+    con = get_main_db()
+    try:
+        project = con.execute("SELECT * FROM projects WHERE id=? AND user_id=?", (project_id, user["user_id"])).fetchone()
+        if not project:
+            raise HTTPException(404, "Project not found")
+        project = dict(project)
+
+        kw_list = [r["keyword"] for r in con.execute("SELECT keyword FROM keywords WHERE project_id=?", (project_id,)).fetchall()]
+    finally:
+        con.close()
+
+    report_to = [x.strip() for x in (project.get("report_to") or "").split(",") if x.strip()]
+    if not report_to:
+        raise HTTPException(400, "No report_to email configured for this project")
+
+    report_cc = [x.strip() for x in (project.get("report_cc") or "").split(",") if x.strip()]
+    sa_json = project.get("google_sa_json", "")
+    gsc_url = project.get("gsc_site_url", "")
+    ga4_id = project.get("ga4_property_id", "")
+    openai_key = OPENAI_API_KEY or (project.get("openai_key") or "")
+
+    days = max(1, int(days or 7))
+    if period_end:
+        try:
+            we = date.fromisoformat(period_end)
+        except Exception:
+            raise HTTPException(400, "period_end must be YYYY-MM-DD")
+        ws = we - timedelta(days=days - 1)
+    else:
+        ws, we = last_completed_days_range(days=days, end_offset_days=end_offset_days)
+
+    prev_ws = ws - timedelta(days=days)
+    prev_we = we - timedelta(days=days)
+    curr_days = daterange(ws, we)
+    prev_days = daterange(prev_ws, prev_we)
+
+    pdb = get_project_db(project_id)
+    try:
+        curr_rows = [dict(r) for r in pdb.execute(
+            "SELECT * FROM daily_ranks WHERE checked_date>=? AND checked_date<=?", (ws.isoformat(), we.isoformat())
+        ).fetchall()]
+        prev_rows = [dict(r) for r in pdb.execute(
+            "SELECT * FROM daily_ranks WHERE checked_date>=? AND checked_date<=?", (prev_ws.isoformat(), prev_we.isoformat())
+        ).fetchall()]
+    finally:
+        pdb.close()
+
+    curr_matrix = build_matrix(curr_rows, curr_days)
+    prev_matrix = build_matrix(prev_rows, prev_days)
+    expected_kws = len(kw_list)
+    curr_sum = summarize_week(curr_matrix, expected_kws)
+    prev_sum = summarize_week(prev_matrix, expected_kws)
+    ups, downs = movers_vs_prev(curr_matrix, prev_matrix, 10)
+
+    # GSC + GA4
+    gsc_curr = gsc_prev = {"clicks":0,"impressions":0,"ctr":0.0,"position":0.0}
+    gsc_top_queries = gsc_top_pages = []
+    gsc_daily_rows = []
+    ga_curr = ga_prev = {"users":0,"sessions":0,"engaged_sessions":0,"engagement_rate":0.0,"conversions":0.0}
+    ga_curr_org = ga_prev_org = 0
+    ga_daily_rows = []
+    ga_acq_rows = []
+
+    if sa_json and gsc_url and GOOGLE_OK:
+        try:
+            gsc_curr = gsc_totals(sa_json, gsc_url, ws.isoformat(), we.isoformat())
+            gsc_prev = gsc_totals(sa_json, gsc_url, prev_ws.isoformat(), prev_we.isoformat())
+            gsc_top_queries = gsc_top(sa_json, gsc_url, ws.isoformat(), we.isoformat(), "query", 10)
+            gsc_top_pages = gsc_top(sa_json, gsc_url, ws.isoformat(), we.isoformat(), "page", 10)
+            gsc_daily_rows = gsc_daily(sa_json, gsc_url, ws.isoformat(), we.isoformat())
+        except Exception:
+            pass
+
+    if sa_json and ga4_id and GOOGLE_OK:
+        try:
+            ga_curr = ga4_totals(sa_json, ga4_id, ws.isoformat(), we.isoformat())
+            ga_prev = ga4_totals(sa_json, ga4_id, prev_ws.isoformat(), prev_we.isoformat())
+            ga_curr_org = ga4_organic_sessions(sa_json, ga4_id, ws.isoformat(), we.isoformat())
+            ga_prev_org = ga4_organic_sessions(sa_json, ga4_id, prev_ws.isoformat(), prev_we.isoformat())
+            ga_daily_rows = ga4_daily(sa_json, ga4_id, ws.isoformat(), we.isoformat())
+            ga_acq_rows = ga4_traffic_acquisition(sa_json, ga4_id, ws.isoformat(), we.isoformat(), 50)
+        except Exception:
+            pass
+
+    payload = f"""PROJECT: {project['name']} ({project['domain']})
+CURRENT WEEK: {ws} to {we} | PREVIOUS WEEK: {prev_ws} to {prev_we}
+RANK KPIs: Tracked:{curr_sum['keywords_tracked']} Ranked:{curr_sum['ranked_keywords']} Top3:{curr_sum['top3']} Top10:{curr_sum['top10']} AvgPos:{curr_sum['avg_best_position']:.2f}
+GSC: Clicks {gsc_prev['clicks']}->{gsc_curr['clicks']}, Impressions {gsc_prev['impressions']}->{gsc_curr['impressions']}
+GA4: Users {ga_prev['users']}->{ga_curr['users']}, OrganicSessions {ga_prev_org}->{ga_curr_org}
+TOP IMPROVED: {', '.join([f"{m['keyword']} {fmt_pos(m['prev_best'])}->{fmt_pos(m['curr_best'])}" for m in ups[:5]])}
+TOP DROPPED: {', '.join([f"{m['keyword']} {fmt_pos(m['prev_best'])}->{fmt_pos(m['curr_best'])}" for m in downs[:5]])}"""
+
+    llm_html = generate_llm_insights(payload, openai_key)
+
+    html = _build_email_html(
+        project, ws, we, prev_ws, prev_we,
+        curr_sum, prev_sum,
+        gsc_curr, gsc_prev, gsc_top_queries, gsc_top_pages, gsc_daily_rows,
+        ga_curr, ga_prev, ga_curr_org, ga_prev_org, ga_daily_rows, ga_acq_rows,
+        ups, downs,
+        curr_days,
+        llm_html,
+    )
+
+    rank_csv_bytes = build_weekly_csv(ws, we, prev_ws, prev_we, curr_days, curr_matrix, prev_matrix)
+    attachments = [
+        {"filename": f"rank_week_{project['domain']}_{ws}_{we}.csv", "bytes": rank_csv_bytes, "maintype": "text", "subtype": "csv"}
+    ]
+
+    ga_csv_bytes = build_ga4_acquisition_csv(ws, we, ga_acq_rows) if ga_acq_rows else b""
+    if ga_csv_bytes:
+        attachments.append({"filename": f"ga4_acquisition_{project['domain']}_{ws}_{we}.csv", "bytes": ga_csv_bytes, "maintype": "text", "subtype": "csv"})
+
+    gsc_csv_bytes = build_gsc_daily_csv(ws, we, gsc_daily_rows) if gsc_daily_rows else b""
+    if gsc_csv_bytes:
+        attachments.append({"filename": f"gsc_daily_{project['domain']}_{ws}_{we}.csv", "bytes": gsc_csv_bytes, "maintype": "text", "subtype": "csv"})
+
+    subject = f"Weekly SEO Report — {project['name']} ({project['domain']}) | {ws} to {we}"
+    plain = f"Dear SEO Team,\\n\\nThis is the weekly SEO report for {project['name']} ({project['domain']}) covering {ws} to {we}.\\n\\nRegards,\\nRankPulse"
+
+    con = get_main_db()
+    try:
+        con.execute(
+            """INSERT INTO weekly_reports (project_id, period_start, period_end, prev_period_start, prev_period_end, subject, html_body, rank_csv, ga_csv, gsc_csv, created_at, sent_to, sent_cc)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+               ON CONFLICT(project_id, period_start, period_end)
+               DO UPDATE SET subject=excluded.subject, html_body=excluded.html_body, rank_csv=excluded.rank_csv, ga_csv=excluded.ga_csv, gsc_csv=excluded.gsc_csv, created_at=excluded.created_at, sent_to=excluded.sent_to, sent_cc=excluded.sent_cc""",
+            (
+                project_id,
+                ws.isoformat(),
+                we.isoformat(),
+                prev_ws.isoformat(),
+                prev_we.isoformat(),
+                subject,
+                html,
+                sqlite3.Binary(rank_csv_bytes),
+                sqlite3.Binary(ga_csv_bytes) if ga_csv_bytes else None,
+                sqlite3.Binary(gsc_csv_bytes) if gsc_csv_bytes else None,
+                utc_now_iso(),
+                ", ".join(report_to),
+                ", ".join(report_cc),
+            ),
+        )
+        con.commit()
+    finally:
+        con.close()
+
+    send_email_with_attachments(subject, html, report_to, report_cc, attachments, plain)
+    return {"ok": True, "message": f"Report sent to {', '.join(report_to)}", "period_start": ws.isoformat(), "period_end": we.isoformat()}
+
+def _build_email_html(project, ws, we, prev_ws, prev_we, curr_sum, prev_sum, gsc_curr, gsc_prev, gsc_top_queries, gsc_top_pages, gsc_daily_rows, ga_curr, ga_prev, ga_curr_org, ga_prev_org, ga_daily_rows, ga_acq_rows, ups, downs, curr_days, llm_html):
+    return _build_email_html_v2(project, ws, we, prev_ws, prev_we, curr_sum, prev_sum, gsc_curr, gsc_prev, gsc_top_queries, gsc_top_pages, gsc_daily_rows, ga_curr, ga_prev, ga_curr_org, ga_prev_org, ga_daily_rows, ga_acq_rows, ups, downs, curr_days, llm_html)
+    def kpi_row(label, prev_val, curr_val):
+        return f"<tr><td>{label}</td><td>{prev_val}</td><td><b>{curr_val}</b></td></tr>"
+
+    up_rows = "".join([f"<tr><td>{m['keyword']}</td><td>{fmt_pos(m['prev_best'])}</td><td>{fmt_pos(m['curr_best'])}</td><td style='color:green'>▲ {abs(int(m['delta'])) if m['delta'] not in [-9999, 9999] else 'NEW'}</td></tr>" for m in ups[:10]])
+    down_rows = "".join([f"<tr><td>{m['keyword']}</td><td>{fmt_pos(m['prev_best'])}</td><td>{fmt_pos(m['curr_best'])}</td><td style='color:red'>▼ {int(m['delta']) if m['delta'] not in [-9999, 9999] else 'LOST'}</td></tr>" for m in downs[:10]])
+
+    return f"""<html><body style="font-family:sans-serif">
+<h2>SEO Report — {project['name']} ({project['domain']})</h2>
+<p>Period: {ws} → {we} | Previous: {prev_ws} → {prev_we}</p>
+{f'<div style="background:#f0fff4;padding:14px;border-left:4px solid #0b6">{llm_html}</div>' if llm_html else ''}
+<h3>Rank Summary</h3>
+<table border="1" cellpadding="6"><tr><td>Tracked</td><td>{curr_sum['keywords_tracked']}</td></tr>
+<tr><td>Ranked</td><td>{curr_sum['ranked_keywords']}</td></tr>
+<tr><td>Top 3</td><td>{curr_sum['top3']}</td></tr>
+<tr><td>Top 10</td><td>{curr_sum['top10']}</td></tr>
+<tr><td>Avg Best Pos</td><td>{curr_sum['avg_best_position']:.2f}</td></tr></table>
+<h3>Google Search Console (WoW)</h3>
+<table border="1" cellpadding="6"><tr><th>Metric</th><th>Prev</th><th>Curr</th></tr>
+{kpi_row("Clicks", gsc_prev['clicks'], gsc_curr['clicks'])}
+{kpi_row("Impressions", gsc_prev['impressions'], gsc_curr['impressions'])}
+{kpi_row("CTR", f"{gsc_prev['ctr']*100:.2f}%", f"{gsc_curr['ctr']*100:.2f}%")}
+{kpi_row("Avg Position", f"{gsc_prev['position']:.2f}", f"{gsc_curr['position']:.2f}")}</table>
+<h3>Google Analytics 4 (WoW)</h3>
+<table border="1" cellpadding="6"><tr><th>Metric</th><th>Prev</th><th>Curr</th></tr>
+{kpi_row("Users", ga_prev['users'], ga_curr['users'])}
+{kpi_row("Sessions", ga_prev['sessions'], ga_curr['sessions'])}
+{kpi_row("Organic Sessions", ga_prev_org, ga_curr_org)}</table>
+<h3>Top Improved</h3>
+<table border="1" cellpadding="6"><tr><th>Keyword</th><th>Prev</th><th>Curr</th><th>Change</th></tr>{up_rows}</table>
+<h3>Top Dropped</h3>
+<table border="1" cellpadding="6"><tr><th>Keyword</th><th>Prev</th><th>Curr</th><th>Change</th></tr>{down_rows}</table>
+</body></html>"""
+
+def _build_email_html_v2(
+    project,
+    ws, we, prev_ws, prev_we,
+    curr_sum, prev_sum,
+    gsc_curr, gsc_prev, gsc_top_queries, gsc_top_pages, gsc_daily_rows,
+    ga_curr, ga_prev, ga_curr_org, ga_prev_org, ga_daily_rows, ga_acq_rows,
+    ups, downs,
+    curr_days,
+    llm_html,
+):
+    def kpi_row(label, prev_val, curr_val):
+        return f"<tr><td>{label}</td><td>{prev_val}</td><td><b>{curr_val}</b></td></tr>"
+
+    def _fmt_ga_date(d: str) -> str:
+        d = (d or "").strip()
+        if len(d) == 8 and d.isdigit():
+            return f"{d[0:4]}-{d[4:6]}-{d[6:8]}"
+        return d
+
+    def bar_table(rows: list, date_key: str, value_key: str, title: str, color: str) -> str:
+        if not rows:
+            return "<p style='color:#6b7280'>No data available.</p>"
+        vals = [int(r.get(value_key, 0) or 0) for r in rows]
+        max_v = max(vals) if vals else 0
+        if max_v <= 0:
+            max_v = 1
+        out = [f"<h4 style='margin:10px 0 6px'>{title}</h4>"]
+        out.append("<table cellpadding='4' style='border-collapse:collapse;width:100%'>")
+        for r in rows:
+            day = r.get(date_key, "")
+            if value_key in ("sessions", "users"):
+                day = _fmt_ga_date(day)
+            v = int(r.get(value_key, 0) or 0)
+            w = int((v / max_v) * 100)
+            out.append(
+                "<tr>"
+                f"<td style='width:110px;color:#6b7280;font-size:12px'>{day}</td>"
+                f"<td><div style='height:10px;background:rgba(79,126,248,.12);border-radius:999px;overflow:hidden'>"
+                f"<div style='height:10px;width:{w}%;background:{color}'></div></div></td>"
+                f"<td style='width:70px;text-align:right;font-size:12px'>{v}</td>"
+                "</tr>"
+            )
+        out.append("</table>")
+        return "".join(out)
+
+    up_rows = "".join([
+        f"<tr><td>{m['keyword']}</td><td>{fmt_pos(m['prev_best'])}</td><td>{fmt_pos(m['curr_best'])}</td>"
+        f"<td style='color:green'>&#9650; {abs(int(m['delta'])) if m['delta'] not in [-9999, 9999] else 'NEW'}</td></tr>"
+        for m in ups[:10]
+    ])
+    down_rows = "".join([
+        f"<tr><td>{m['keyword']}</td><td>{fmt_pos(m['prev_best'])}</td><td>{fmt_pos(m['curr_best'])}</td>"
+        f"<td style='color:red'>&#9660; {int(m['delta']) if m['delta'] not in [-9999, 9999] else 'LOST'}</td></tr>"
+        for m in downs[:10]
+    ])
+
+    topq_rows = "".join([
+        f"<tr><td>{r.get('query','')}</td><td>{r.get('clicks',0)}</td><td>{r.get('impressions',0)}</td><td>{(float(r.get('ctr',0.0))*100):.2f}%</td><td>{float(r.get('position',0.0)):.2f}</td></tr>"
+        for r in (gsc_top_queries or [])
+    ])
+    topp_rows = "".join([
+        f"<tr><td>{r.get('page','')}</td><td>{r.get('clicks',0)}</td><td>{r.get('impressions',0)}</td><td>{(float(r.get('ctr',0.0))*100):.2f}%</td><td>{float(r.get('position',0.0)):.2f}</td></tr>"
+        for r in (gsc_top_pages or [])
+    ])
+
+    ga_acq_rows_html = "".join([
+        f"<tr><td>{r.get('channel_group','')}</td><td>{r.get('source','')}</td><td>{r.get('medium','')}</td>"
+        f"<td>{int(r.get('sessions',0) or 0)}</td><td>{int(r.get('users',0) or 0)}</td></tr>"
+        for r in (ga_acq_rows or [])[:10]
+    ])
+
+    return f"""<html><body style="font-family:Arial,Helvetica,sans-serif;color:#111827;line-height:1.45">
+<div style="max-width:920px;margin:0 auto">
+  <h2 style="margin:0 0 8px">Weekly SEO Report &mdash; {project['name']} ({project['domain']})</h2>
+  <p style="margin:0 0 14px;color:#374151"><b>Reporting period:</b> {ws} to {we} &nbsp;|&nbsp; <b>Previous:</b> {prev_ws} to {prev_we}</p>
+  <p style="margin:0 0 14px">Dear SEO Team,</p>
+  <p style="margin:0 0 18px">This is the weekly report for <b>{project['name']}</b>. Location: <b>{project.get('target_location','') or '—'}</b>, Device: <b>{project.get('device','desktop')}</b>.</p>
+
+  {f'<div style="background:#f0fff4;padding:14px;border-left:4px solid #16a34a;border-radius:8px;margin:0 0 18px">{llm_html}</div>' if llm_html else ''}
+
+  <h3 style="margin:18px 0 8px">Rank Summary</h3>
+  <table border="1" cellpadding="8" style="border-collapse:collapse;border-color:#e5e7eb">
+    <tr><th style="text-align:left;background:#f9fafb">Metric</th><th style="background:#f9fafb">Prev</th><th style="background:#f9fafb">Current</th></tr>
+    {kpi_row("Tracked keywords", prev_sum['keywords_tracked'], curr_sum['keywords_tracked'])}
+    {kpi_row("Ranked keywords", prev_sum['ranked_keywords'], curr_sum['ranked_keywords'])}
+    {kpi_row("Top 3", prev_sum['top3'], curr_sum['top3'])}
+    {kpi_row("Top 10", prev_sum['top10'], curr_sum['top10'])}
+    {kpi_row("Top 20", prev_sum['top20'], curr_sum['top20'])}
+    {kpi_row("Avg best position", f"{prev_sum['avg_best_position']:.2f}", f"{curr_sum['avg_best_position']:.2f}")}
+  </table>
+
+  <h3 style="margin:18px 0 8px">Google Search Console</h3>
+  <table border="1" cellpadding="8" style="border-collapse:collapse;border-color:#e5e7eb">
+    <tr><th style="text-align:left;background:#f9fafb">Metric</th><th style="background:#f9fafb">Prev</th><th style="background:#f9fafb">Current</th></tr>
+    {kpi_row("Clicks", gsc_prev['clicks'], gsc_curr['clicks'])}
+    {kpi_row("Impressions", gsc_prev['impressions'], gsc_curr['impressions'])}
+    {kpi_row("CTR", f"{gsc_prev['ctr']*100:.2f}%", f"{gsc_curr['ctr']*100:.2f}%")}
+    {kpi_row("Avg position", f"{gsc_prev['position']:.2f}", f"{gsc_curr['position']:.2f}")}
+  </table>
+  {bar_table(gsc_daily_rows, 'date', 'clicks', 'Daily clicks', '#4f7ef8') if gsc_daily_rows else "<p style='color:#6b7280'>Daily GSC chart not available.</p>"}
+  {f"<h4 style='margin:14px 0 6px'>Top queries</h4><table border='1' cellpadding='8' style='border-collapse:collapse;border-color:#e5e7eb;width:100%'><tr><th style='text-align:left;background:#f9fafb'>Query</th><th style='background:#f9fafb'>Clicks</th><th style='background:#f9fafb'>Impr.</th><th style='background:#f9fafb'>CTR</th><th style='background:#f9fafb'>Pos.</th></tr>{topq_rows}</table>" if topq_rows else ""}
+  {f"<h4 style='margin:14px 0 6px'>Top pages</h4><table border='1' cellpadding='8' style='border-collapse:collapse;border-color:#e5e7eb;width:100%'><tr><th style='text-align:left;background:#f9fafb'>Page</th><th style='background:#f9fafb'>Clicks</th><th style='background:#f9fafb'>Impr.</th><th style='background:#f9fafb'>CTR</th><th style='background:#f9fafb'>Pos.</th></tr>{topp_rows}</table>" if topp_rows else ""}
+
+  <h3 style="margin:18px 0 8px">Google Analytics 4</h3>
+  <table border="1" cellpadding="8" style="border-collapse:collapse;border-color:#e5e7eb">
+    <tr><th style="text-align:left;background:#f9fafb">Metric</th><th style="background:#f9fafb">Prev</th><th style="background:#f9fafb">Current</th></tr>
+    {kpi_row("Users", ga_prev['users'], ga_curr['users'])}
+    {kpi_row("Sessions", ga_prev['sessions'], ga_curr['sessions'])}
+    {kpi_row("Organic sessions", ga_prev_org, ga_curr_org)}
+    {kpi_row("Engaged sessions", ga_prev['engaged_sessions'], ga_curr['engaged_sessions'])}
+    {kpi_row("Engagement rate", f"{ga_prev['engagement_rate']*100:.2f}%", f"{ga_curr['engagement_rate']*100:.2f}%")}
+    {kpi_row("Conversions", ga_prev['conversions'], ga_curr['conversions'])}
+  </table>
+  {bar_table(ga_daily_rows, 'date', 'sessions', 'Daily sessions', '#16a34a') if ga_daily_rows else "<p style='color:#6b7280'>Daily GA4 chart not available.</p>"}
+  {f"<h4 style='margin:14px 0 6px'>Top acquisition (by sessions)</h4><table border='1' cellpadding='8' style='border-collapse:collapse;border-color:#e5e7eb;width:100%'><tr><th style='text-align:left;background:#f9fafb'>Channel</th><th style='text-align:left;background:#f9fafb'>Source</th><th style='text-align:left;background:#f9fafb'>Medium</th><th style='background:#f9fafb'>Sessions</th><th style='background:#f9fafb'>Users</th></tr>{ga_acq_rows_html}</table>" if ga_acq_rows_html else ""}
+
+  <h3 style="margin:18px 0 8px">Top movers (Rank)</h3>
+  <h4 style="margin:10px 0 6px">Top improved</h4>
+  <table border="1" cellpadding="8" style="border-collapse:collapse;border-color:#e5e7eb;width:100%"><tr><th style="text-align:left;background:#f9fafb">Keyword</th><th style="background:#f9fafb">Prev best</th><th style="background:#f9fafb">Current best</th><th style="background:#f9fafb">Change</th></tr>{up_rows}</table>
+  <h4 style="margin:14px 0 6px">Top dropped</h4>
+  <table border="1" cellpadding="8" style="border-collapse:collapse;border-color:#e5e7eb;width:100%"><tr><th style="text-align:left;background:#f9fafb">Keyword</th><th style="background:#f9fafb">Prev best</th><th style="background:#f9fafb">Current best</th><th style="background:#f9fafb">Change</th></tr>{down_rows}</table>
+
+  <p style="margin:20px 0 0;color:#6b7280;font-size:12px">Attachments: rank history CSV (and GA4/GSC CSVs if configured).</p>
+  <p style="margin:10px 0 0">Regards,<br/>RankPulse</p>
+</div></body></html>"""
+
+@app.get("/api/projects/{project_id}/weekly-reports")
+def list_weekly_reports(project_id: int, user=Depends(auth_required)):
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        rows = con.execute(
+            "SELECT id, period_start, period_end, created_at, subject, sent_to, sent_cc FROM weekly_reports WHERE project_id=? ORDER BY created_at DESC LIMIT 50",
+            (project_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        con.close()
+
+@app.get("/api/projects/{project_id}/weekly-reports/{report_id}/download")
+def download_weekly_report_file(project_id: int, report_id: int, file: str, user=Depends(auth_required)):
+    allowed = {"rank_csv": "text/csv", "ga_csv": "text/csv", "gsc_csv": "text/csv"}
+    if file not in allowed:
+        raise HTTPException(400, "Invalid file")
+    con = get_main_db()
+    try:
+        _check_project_access(project_id, user["user_id"], con)
+        row = con.execute(
+            f"SELECT {file} as blob, period_start, period_end FROM weekly_reports WHERE id=? AND project_id=?",
+            (report_id, project_id),
+        ).fetchone()
+        if not row or not row["blob"]:
+            raise HTTPException(404, "File not found")
+        start = row["period_start"]
+        end = row["period_end"]
+        filename = f"{file}_{project_id}_{start}_{end}.csv"
+        return StreamingResponse(io.BytesIO(row["blob"]), media_type=allowed[file], headers={"Content-Disposition": f"attachment; filename={filename}"})
+    finally:
+        con.close()
+
+# RESOLVE LOCATION
+@app.get("/api/resolve-location")
+def api_resolve_location(query: str, user=Depends(auth_required)):
+    api_key = SERPAPI_KEY
+    if not api_key:
+        raise HTTPException(400, "No SerpAPI key")
+    result = resolve_location_serpapi(api_key, query)
+    return result
+
+# SERVE FRONTEND
+@app.get("/", response_class=HTMLResponse)
+def serve_index():
+    """Serve index.html for the root path"""
+    try:
+        index_file = Path(__file__).parent / "index.html"
+        if index_file.exists():
+            with open(index_file, 'r', encoding='utf-8') as f:
+                return f.read()
+    except Exception as e:
+        return f"Error loading index.html: {e}"
+    return "<h1>RankPulse</h1><p>index.html not found. Make sure index.html is in the same directory as main.py</p>"
+
+# Mount static assets if they exist
+frontend_dir = Path(__file__).parent / "static"
+if frontend_dir.exists():
+    app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

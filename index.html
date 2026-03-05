@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RankPulse — SEO Rank Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10; --surface: #111318; --surface2: #181b22; --surface3: #1e2230;
+  --border: #252a38; --border2: #2d3347;
+  --accent: #4f7ef8; --accent2: #6c8ef9; --accent-glow: rgba(79,126,248,0.2);
+  --green: #22c55e; --red: #ef4444; --yellow: #f59e0b; --orange: #f97316;
+  --text: #e8ecf4; --text2: #8892a4; --text3: #555f74;
+  --radius: 12px; --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* AUTH */
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,126,248,0.12), transparent); }
+.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 44px 40px; width: 100%; max-width: 420px; box-shadow: 0 32px 64px rgba(0,0,0,0.4); }
+.auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+.auth-logo .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.auth-logo span { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.5px; }
+.auth-tabs { display: flex; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 28px; }
+.auth-tab { flex: 1; text-align: center; padding: 8px; border-radius: 6px; cursor: pointer; color: var(--text2); font-weight: 500; transition: all .2s; }
+.auth-tab.active { background: var(--accent); color: #fff; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; margin-bottom: 6px; color: var(--text2); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+.form-group input { width: 100%; padding: 11px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 14px; outline: none; transition: border .2s; }
+.form-group input:focus { border-color: var(--accent); }
+.btn-primary { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .2s; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 8px 24px var(--accent-glow); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.auth-err { color: var(--red); font-size: 13px; margin-bottom: 14px; padding: 10px 14px; background: rgba(239,68,68,.1); border-radius: var(--radius-sm); border: 1px solid rgba(239,68,68,.2); }
+.auth-success { color: var(--green); font-size: 13px; margin-bottom: 14px; padding: 10px 14px; background: rgba(34,197,94,.1); border-radius: var(--radius-sm); border: 1px solid rgba(34,197,94,.2); }
+.auth-warn { color: var(--yellow); font-size: 13px; margin-bottom: 14px; padding: 12px 14px; background: rgba(245,158,11,.1); border-radius: var(--radius-sm); border: 1px solid rgba(245,158,11,.2); line-height: 1.6; }
+.auth-link { color: var(--accent); font-size: 13px; cursor: pointer; text-decoration: none; background: none; border: none; font-family: inherit; }
+.auth-link:hover { text-decoration: underline; }
+
+/* APP LAYOUT */
+#app { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+#app.visible { display: flex; }
+.topbar { height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 16px; flex-shrink: 0; z-index: 100; }
+.topbar-logo { display: flex; align-items: center; gap: 8px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; margin-right: 8px; }
+.topbar-logo .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.project-selector { position: relative; }
+.project-selector select { appearance: none; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 32px 7px 12px; color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; outline: none; min-width: 180px; }
+.project-selector::after { content: '▾'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text2); pointer-events: none; font-size: 11px; }
+.topbar-spacer { flex: 1; }
+.btn-sm { padding: 7px 14px; border-radius: var(--radius-sm); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .2s; border: 1px solid transparent; }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-accent:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--text2); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-danger { background: transparent; color: var(--red); border-color: rgba(239,68,68,.3); }
+.btn-danger:hover { background: rgba(239,68,68,.1); }
+.topbar-user { display: flex; align-items: center; gap: 8px; }
+.user-avatar { width: 30px; height: 30px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; color: #fff; }
+
+/* MAIN */
+.main-wrap { display: flex; flex: 1; overflow: hidden; }
+.sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-weight: 500; transition: all .15s; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-glow); color: var(--accent); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); padding: 14px 12px 6px; }
+.content { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+/* CARDS */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .7px; color: var(--text3); font-weight: 600; margin-bottom: 10px; }
+.kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+
+/* PAGE HEADER */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; }
+.page-actions { display: flex; gap: 10px; align-items: center; }
+
+/* TABLES */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table-toolbar { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.search-input { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; color: var(--text); font-family: inherit; font-size: 13px; outline: none; width: 200px; }
+.search-input:focus { border-color: var(--accent); }
+.table-outer { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--surface2); }
+th { padding: 11px 16px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--text2); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.018); }
+
+/* RANK BADGES */
+.rank-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; border-radius: 6px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; padding: 0 8px; }
+.rank-top3  { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.25); }
+.rank-top10 { background: rgba(34,197,94,.12);  color: var(--green);  border: 1px solid rgba(34,197,94,.2); }
+.rank-top20 { background: rgba(79,126,248,.12); color: var(--accent); border: 1px solid rgba(79,126,248,.2); }
+.rank-low   { background: rgba(136,146,164,.08); color: var(--text2); border: 1px solid var(--border); }
+.rank-nr    { background: transparent; color: var(--text3); font-size: 11px; letter-spacing: .5px; }
+
+/* DELTA BADGES */
+.delta-badge { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+.delta-up   { color: var(--green); background: rgba(34,197,94,.1); }
+.delta-down { color: var(--red);   background: rgba(239,68,68,.1); }
+.delta-new  { color: var(--accent); background: var(--accent-glow); }
+.delta-lost { color: var(--text3); background: rgba(136,146,164,.1); }
+.delta-same { color: var(--text3); }
+.group-tag  { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; background: rgba(79,126,248,.12); color: var(--accent); border: 1px solid rgba(79,126,248,.2); }
+
+/* DEVICE BADGE */
+.device-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.device-desktop { background: rgba(79,126,248,.12); color: var(--accent); border: 1px solid rgba(79,126,248,.2); }
+.device-mobile  { background: rgba(245,158,11,.12); color: var(--yellow); border: 1px solid rgba(245,158,11,.2); }
+
+/* CHARTS */
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.chart-title span { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--text); font-size: 15px; }
+.chart-container { position: relative; }
+
+/* MODALS */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.modal-overlay.visible { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 64px rgba(0,0,0,.5); }
+.modal-wide { max-width: 680px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+.modal-close { width: 30px; height: 30px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--text2); }
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group-modal { margin-bottom: 16px; }
+.form-group-modal label { display: block; margin-bottom: 5px; color: var(--text2); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.form-group-modal input, .form-group-modal select, .form-group-modal textarea { width: 100%; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 13px; outline: none; transition: border .2s; }
+.form-group-modal textarea { min-height: 80px; resize: vertical; }
+.form-group-modal input:focus, .form-group-modal select:focus, .form-group-modal textarea:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+.info-banner { background: rgba(79,126,248,.08); border: 1px solid rgba(79,126,248,.2); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 16px; }
+.info-banner strong { color: var(--accent); }
+
+/* GROUPS */
+.groups-panel { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 18px; }
+.groups-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.group-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.group-chip:hover, .group-chip.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+.group-chip .del-btn { color: var(--text3); font-size: 14px; line-height: 1; padding: 0 2px; }
+.group-chip .del-btn:hover { color: var(--red); }
+
+/* FETCH */
+.fetch-progress { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 20px; }
+.progress-bar-wrap { background: var(--surface3); border-radius: 4px; height: 6px; margin: 12px 0; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #818cf8); border-radius: 4px; transition: width .3s; }
+.fetch-log { max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; color: var(--text2); margin-top: 10px; }
+.fetch-log-item { padding: 3px 0; border-bottom: 1px solid var(--border); }
+.fetch-log-item.ranked { color: var(--green); }
+.fetch-log-item.nr { color: var(--text3); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+.empty-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+.empty-desc { color: var(--text2); font-size: 14px; max-width: 340px; margin: 0 auto 24px; line-height: 1.6; }
+
+/* TOAST */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { padding: 12px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; max-width: 340px; animation: toastIn .3s ease; pointer-events: all; }
+.toast.success { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3); color: var(--green); }
+.toast.error   { background: rgba(239,68,68,.15);  border: 1px solid rgba(239,68,68,.3);  color: var(--red); }
+.toast.info    { background: rgba(79,126,248,.15); border: 1px solid rgba(79,126,248,.3); color: var(--accent); }
+@keyframes toastIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+/* TABS */
+.tab-bar { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+.tab-btn { padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; background: transparent; border-top: none; border-left: none; border-right: none; }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* COMPARE BAR */
+.compare-bar { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; }
+.date-field { display: flex; flex-direction: column; gap: 5px; }
+.date-field label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+.date-field input { padding: 8px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: inherit; font-size: 13px; outline: none; }
+.date-field input:focus { border-color: var(--accent); }
+.filter-chip { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text2); transition: all .15s; }
+.filter-chip.active { border-color: var(--accent); background: var(--accent-glow); color: var(--accent); }
+
+/* MISC */
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.url-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.url-cell a { color: var(--text2); text-decoration: none; font-size: 11px; }
+.url-cell a:hover { color: var(--accent); }
+.welcome-banner { background: linear-gradient(135deg, rgba(79,126,248,.12), rgba(129,140,248,.08)); border: 1px solid rgba(79,126,248,.2); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px; }
+.welcome-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; margin-bottom: 6px; }
+.welcome-desc { color: var(--text2); font-size: 13px; }
+
+@media(max-width:900px) {
+  .sidebar { width: 56px; }
+  .nav-item span { display: none; }
+  .nav-section { display: none; }
+  .content { padding: 18px; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ AUTH SCREEN -->
+<div id="auth-screen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">📈</div>
+      <span>RankPulse</span>
+    </div>
+
+    <!-- LOGIN / REGISTER TABS -->
+    <div id="auth-main">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+      </div>
+      <div id="auth-err"     class="auth-err"     style="display:none"></div>
+      <div id="auth-success" class="auth-success" style="display:none"></div>
+
+      <!-- LOGIN -->
+      <div id="login-form">
+        <div class="form-group"><label>Username</label><input id="login-user" type="text" placeholder="your username" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+        <div class="form-group"><label>Password</label><input id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+        <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+        <div style="text-align:center;margin-top:14px">
+          <button class="auth-link" onclick="showForgotPassword()">Forgot your password?</button>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="register-form" style="display:none">
+        <div class="form-group"><label>Username</label><input id="reg-user" type="text" placeholder="choose username" /></div>
+        <div class="form-group"><label>Email</label><input id="reg-email" type="email" placeholder="you@company.com" /></div>
+        <div class="form-group"><label>Password</label><input id="reg-pass" type="password" placeholder="••••••••" /></div>
+        <button class="btn-primary" onclick="doRegister()">Create Account →</button>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div id="forgot-form" style="display:none">
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px">Reset Password</div>
+        <div style="color:var(--text2);font-size:13px">Enter your email address and we'll send you a link to reset your password.</div>
+      </div>
+      <div id="forgot-err"     class="auth-err"     style="display:none"></div>
+      <div id="forgot-warn"    class="auth-warn"    style="display:none"></div>
+      <div id="forgot-success" class="auth-success" style="display:none"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="forgot-email" type="email" placeholder="you@company.com" onkeydown="if(event.key==='Enter')doForgotPassword()" />
+      </div>
+      <button class="btn-primary" id="forgot-btn" onclick="doForgotPassword()">Send Reset Link →</button>
+      <div style="text-align:center;margin-top:14px">
+        <button class="auth-link" onclick="showLoginForm()">← Back to Sign In</button>
+      </div>
+    </div>
+
+    <!-- RESET PASSWORD FORM -->
+    <div id="reset-form" style="display:none">
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin-bottom:6px">Create New Password</div>
+        <div style="color:var(--text2);font-size:13px" id="reset-username-label">Set a new password for your account.</div>
+      </div>
+      <div id="reset-err"     class="auth-err"     style="display:none"></div>
+      <div id="reset-success" class="auth-success" style="display:none"></div>
+      <div class="form-group"><label>New Password</label><input id="reset-pass" type="password" placeholder="••••••••" /></div>
+      <div class="form-group"><label>Confirm Password</label><input id="reset-pass2" type="password" placeholder="••••••••" /></div>
+      <button class="btn-primary" onclick="doResetPassword()">Update Password →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-icon" style="font-size:13px">📈</div>
+      <span>RankPulse</span>
+    </div>
+    <div class="project-selector">
+      <select id="project-select" onchange="selectProject(this.value)">
+        <option value="">Select Project…</option>
+      </select>
+    </div>
+    <button class="btn-sm btn-accent" onclick="openNewProjectModal()">+ New Project</button>
+    <div class="topbar-spacer"></div>
+    <div id="config-badges" style="display:flex;gap:6px;align-items:center"></div>
+    <div class="topbar-user">
+      <div class="user-avatar" id="user-avatar">U</div>
+      <span id="user-name" style="font-size:13px;color:var(--text2)">User</span>
+      <button class="btn-sm btn-ghost" onclick="doLogout()" style="margin-left:4px">Logout</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="sidebar">
+      <div class="nav-item active" data-page="dashboard"        onclick="navigate('dashboard')"><span class="nav-icon">◇</span><span>Dashboard</span></div>
+      <div class="nav-item"        data-page="keywords"         onclick="navigate('keywords')"><span class="nav-icon">🔑</span><span>Keywords</span></div>
+      <div class="nav-item"        data-page="rankings"         onclick="navigate('rankings')"><span class="nav-icon">📊</span><span>Rankings</span></div>
+      <div class="nav-item"        data-page="compare"          onclick="navigate('compare')"><span class="nav-icon">⚡</span><span>Compare</span></div>
+      <div class="nav-item"        data-page="trends"           onclick="navigate('trends')"><span class="nav-icon">📈</span><span>Trends</span></div>
+      <div class="nav-section">Settings</div>
+      <div class="nav-item"        data-page="project-settings" onclick="navigate('project-settings')"><span class="nav-icon">⚙️</span><span>Project</span></div>
+      <div class="nav-item"        data-page="fetch"            onclick="navigate('fetch')"><span class="nav-icon">🔄</span><span>Fetch Ranks</span></div>
+      <div class="nav-item"        data-page="reports"          onclick="navigate('reports')"><span class="nav-icon">📧</span><span>Reports</span></div>
+    </div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ MODALS -->
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title" id="project-modal-title">New Project</div>
+      <button class="modal-close" onclick="closeModal('project-modal')">✕</button>
+    </div>
+    <div class="info-banner">
+      🔒 <strong>SerpAPI key</strong> and <strong>OpenAI key</strong> are loaded from your server's <code>.env</code> file — there's no need to enter them here.
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchProjectTab('basic')">Basic Info</button>
+      <button class="tab-btn" onclick="switchProjectTab('integrations')">Integrations</button>
+    </div>
+    <div class="tab-content active" id="project-tab-basic">
+      <div class="form-row">
+        <div class="form-group-modal"><label>Project Name</label><input id="pm-name" type="text" placeholder="My Website SEO" /></div>
+        <div class="form-group-modal"><label>Brand Domain</label><input id="pm-domain" type="text" placeholder="example.com" /></div>
+      </div>
+      <div class="form-group-modal"><label>Target Location</label>
+        <div style="display:flex;gap:8px">
+          <input id="pm-location" type="text" placeholder="Dubai, United Arab Emirates" style="flex:1" />
+          <button class="btn-sm btn-ghost" onclick="resolveLocation()">Resolve</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group-modal"><label>Country Code (gl)</label><input id="pm-gl" type="text" placeholder="ae" /></div>
+        <div class="form-group-modal"><label>Language (hl)</label>
+          <select id="pm-hl">
+            <option value="en">English (en)</option><option value="ar">Arabic (ar)</option>
+            <option value="hi">Hindi (hi)</option><option value="fr">French (fr)</option>
+            <option value="de">German (de)</option><option value="es">Spanish (es)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group-modal"><label>Device</label>
+        <select id="pm-device">
+          <option value="desktop">🖥️ Desktop</option>
+          <option value="mobile">📱 Mobile</option>
+        </select>
+      </div>
+    </div>
+    <div class="tab-content" id="project-tab-integrations">
+      <div class="form-group-modal"><label>GSC Site URL</label><input id="pm-gsc" type="text" placeholder="https://example.com/ or sc-domain:example.com" /></div>
+      <div class="form-group-modal"><label>GA4 Property ID</label><input id="pm-ga4" type="text" placeholder="123456789" /></div>
+      <div class="form-group-modal"><label>Google Service Account JSON</label><textarea id="pm-sajson" placeholder='{"type":"service_account",...}'></textarea></div>
+      <div class="form-row">
+        <div class="form-group-modal"><label>Report To (comma-separated)</label><input id="pm-rto" type="text" placeholder="boss@company.com" /></div>
+        <div class="form-group-modal"><label>Report CC</label><input id="pm-rcc" type="text" placeholder="team@company.com" /></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-ghost" onclick="closeModal('project-modal')">Cancel</button>
+      <button class="btn-sm btn-accent" onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP MODAL -->
+<div class="modal-overlay" id="group-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header">
+      <div class="modal-title">Keyword Group</div>
+      <button class="modal-close" onclick="closeModal('group-modal')">✕</button>
+    </div>
+    <div class="form-group-modal"><label>Group Name</label><input id="gm-name" type="text" placeholder="e.g. Brand, Local, Product..." /></div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-ghost" onclick="closeModal('group-modal')">Cancel</button>
+      <button class="btn-sm btn-accent" onclick="saveGroup()">Save Group</button>
+    </div>
+  </div>
+</div>
+
+<!-- KEYWORD MODAL -->
+<div class="modal-overlay" id="kw-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Keywords</div>
+      <button class="modal-close" onclick="closeModal('kw-modal')">✕</button>
+    </div>
+    <div class="form-group-modal"><label>Group (optional)</label>
+      <select id="kwm-group"><option value="">No Group (Ungrouped)</option></select>
+    </div>
+    <div class="form-group-modal"><label>Keywords (one per line)</label>
+      <textarea id="kwm-keywords" placeholder="plumber in dubai&#10;emergency plumber dubai&#10;best plumber uae" style="min-height:160px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sm btn-ghost" onclick="closeModal('kw-modal')">Cancel</button>
+      <button class="btn-sm btn-accent" onclick="saveKeywords()">Add Keywords</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════ STATE
+// ─── FIX: Always route API calls to port 8000 (FastAPI backend).
+//     When opening index.html from a dev server (e.g. Vite on :5173),
+//     bare fetch('/api/...') would hit the dev server and return HTML,
+//     causing "Unexpected token '<'…" JSON parse errors.
+const API = (() => {
+  const port = window.location.port;
+  // Already on the FastAPI server (port 8000 or production with no port)
+  if (port === '8000' || port === '' || window.location.protocol === 'file:') {
+    return '';
+  }
+  // Dev server (Vite, Live Server, etc.) — proxy to FastAPI
+  return 'http://127.0.0.1:8000';
+})();
+
+let state = {
+  token: localStorage.getItem('rp_token') || '',
+  user: null,
+  projects: [],
+  currentProject: null,
+  currentPage: 'dashboard',
+  keywords: [],
+  groups: [],
+  rankDates: [],
+  editGroupId: null,
+  fetchTaskId: null,
+  fetchTimer: null,
+  chartInstances: {},
+  resetToken: null,
+};
+
+// ═══════════════════════════════════ API
+async function api(method, path, body = null) {
+  const opts = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${state.token}`
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { doLogout(); return null; }
+  let data;
+  try {
+    data = await res.json();
+  } catch (e) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Server error (${res.status}): ${text.slice(0, 120)}`);
+  }
+  if (!res.ok) throw new Error(data.detail || data.message || 'Request failed');
+  return data;
+}
+
+// ═══════════════════════════════════ AUTH
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((el, i) =>
+    el.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+  document.getElementById('login-form').style.display    = tab === 'login'    ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  clearAuthMessages();
+}
+
+function showForgotPassword() {
+  document.getElementById('auth-main').style.display   = 'none';
+  document.getElementById('forgot-form').style.display  = 'block';
+  document.getElementById('reset-form').style.display   = 'none';
+  // Reset the form state
+  document.getElementById('forgot-email').value = '';
+  document.getElementById('forgot-btn').disabled = false;
+  document.getElementById('forgot-btn').textContent = 'Send Reset Link →';
+  clearAuthMessages();
+}
+
+function showLoginForm() {
+  document.getElementById('auth-main').style.display   = 'block';
+  document.getElementById('forgot-form').style.display  = 'none';
+  document.getElementById('reset-form').style.display   = 'none';
+  clearAuthMessages();
+}
+
+function clearAuthMessages() {
+  ['auth-err','auth-success','forgot-err','forgot-warn','forgot-success','reset-err','reset-success'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+}
+
+function showMsg(id, msg, isErr = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = msg;   // use innerHTML so we can embed links
+  el.style.display = 'block';
+}
+
+async function doLogin() {
+  clearAuthMessages();
+  try {
+    const d = await api('POST', '/api/auth/login', {
+      username: document.getElementById('login-user').value.trim(),
+      password: document.getElementById('login-pass').value,
+    });
+    if (!d) return;
+    state.token = d.token;
+    state.user  = { username: d.username, user_id: d.user_id };
+    localStorage.setItem('rp_token', d.token);
+    initApp();
+  } catch (e) { showMsg('auth-err', e.message); }
+}
+
+async function doRegister() {
+  clearAuthMessages();
+  try {
+    const d = await api('POST', '/api/auth/register', {
+      username: document.getElementById('reg-user').value.trim(),
+      email:    document.getElementById('reg-email').value.trim(),
+      password: document.getElementById('reg-pass').value,
+    });
+    if (!d) return;
+    state.token = d.token;
+    state.user  = { username: d.username };
+    localStorage.setItem('rp_token', d.token);
+    initApp();
+  } catch (e) { showMsg('auth-err', e.message); }
+}
+
+// ── FORGOT PASSWORD — Fixed & improved ──────────────────────────────────────
+async function doForgotPassword() {
+  clearAuthMessages();
+  const email = document.getElementById('forgot-email').value.trim();
+
+  if (!email) {
+    showMsg('forgot-err', 'Please enter your email address.');
+    return;
+  }
+
+  // Basic email format check
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMsg('forgot-err', 'Please enter a valid email address.');
+    return;
+  }
+
+  const btn = document.getElementById('forgot-btn');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  try {
+    // ── KEY FIX: use the api() helper so the correct API base URL is used ──
+    const d = await api('POST', '/api/auth/forgot-password', { email });
+
+    // Success — account found and email sent
+    showMsg('forgot-success',
+      `✅ Reset link sent to <strong>${escHtml(email)}</strong>.<br>
+       Please check your inbox and spam folder. The link expires in 1 hour.`
+    );
+    document.getElementById('forgot-email').value = '';
+
+  } catch (e) {
+    // ── Account not found — tell user to register instead ──────────────────
+    if (e.message === 'no_account') {
+      showMsg('forgot-warn',
+        `⚠️ No account found for <strong>${escHtml(email)}</strong>.<br><br>
+         This email is not registered with RankPulse. Would you like to
+         <a class="auth-link" onclick="showLoginForm();switchAuthTab('register')">create an account</a> instead?`
+      );
+    } else {
+      // Other error (SMTP failure, network issue, etc.)
+      showMsg('forgot-err', `Error: ${e.message}`);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send Reset Link →';
+  }
+}
+
+async function doResetPassword() {
+  clearAuthMessages();
+  const pass  = document.getElementById('reset-pass').value;
+  const pass2 = document.getElementById('reset-pass2').value;
+  if (pass !== pass2) { showMsg('reset-err', 'Passwords do not match.'); return; }
+  if (pass.length < 6) { showMsg('reset-err', 'Password must be at least 6 characters.'); return; }
+  try {
+    // ── KEY FIX: use the api() helper ─────────────────────────────────────
+    const d = await api('POST', '/api/auth/reset-password', {
+      token: state.resetToken,
+      new_password: pass
+    });
+    if (d && d.ok) {
+      showMsg('reset-success', '✅ Password updated! Redirecting to sign in…');
+      document.getElementById('reset-pass').value  = '';
+      document.getElementById('reset-pass2').value = '';
+      setTimeout(showLoginForm, 2000);
+    }
+  } catch (e) { showMsg('reset-err', e.message); }
+}
+
+async function doLogout() {
+  try { await api('POST', '/api/auth/logout'); } catch (e) {}
+  localStorage.removeItem('rp_token');
+  state.token = '';
+  state.user  = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('visible');
+}
+
+// ═══════════════════════════════════ INIT
+async function initApp() {
+  try {
+    const me = await api('GET', '/api/auth/me');
+    if (!me) return;
+    state.user = me;
+    document.getElementById('user-name').textContent   = me.username;
+    document.getElementById('user-avatar').textContent = me.username[0].toUpperCase();
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    await loadProjects();
+    loadConfigStatus();
+  } catch (e) { doLogout(); }
+}
+
+async function loadConfigStatus() {
+  try {
+    const cfg = await api('GET', '/api/config/status');
+    if (!cfg) return;
+    const badges = document.getElementById('config-badges');
+    badges.innerHTML = [
+      cfg.serpapi ? '' : '<span style="font-size:11px;color:var(--red);background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);padding:3px 8px;border-radius:20px">⚠️ No SerpAPI</span>',
+      cfg.smtp    ? '' : '<span style="font-size:11px;color:var(--yellow);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);padding:3px 8px;border-radius:20px">⚠️ No SMTP</span>',
+    ].join('');
+  } catch (e) {}
+}
+
+async function loadProjects() {
+  const projects = await api('GET', '/api/projects');
+  if (!projects) return;
+  state.projects = projects;
+  const sel = document.getElementById('project-select');
+  sel.innerHTML = '<option value="">Select Project…</option>' +
+    projects.map(p => `<option value="${p.id}">${escHtml(p.name)} — ${escHtml(p.domain)}</option>`).join('');
+  if (projects.length > 0) {
+    sel.value = projects[0].id;
+    await selectProject(projects[0].id);
+  } else {
+    renderPage('dashboard');
+  }
+}
+
+async function selectProject(id) {
+  if (!id) { state.currentProject = null; renderPage('dashboard'); return; }
+  state.currentProject = state.projects.find(p => p.id == id) || null;
+  if (!state.currentProject) return;
+  document.getElementById('project-select').value = id;
+  await Promise.all([loadKeywords(), loadGroups(), loadRankDates()]);
+  renderPage(state.currentPage);
+}
+
+async function loadKeywords()  { if (state.currentProject) state.keywords  = await api('GET', `/api/projects/${state.currentProject.id}/keywords`)    || []; }
+async function loadGroups()    { if (state.currentProject) state.groups    = await api('GET', `/api/projects/${state.currentProject.id}/groups`)      || []; }
+async function loadRankDates() { if (state.currentProject) state.rankDates = await api('GET', `/api/projects/${state.currentProject.id}/ranks/dates`) || []; }
+
+// ═══════════════════════════════════ NAVIGATION
+function navigate(page) {
+  state.currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  renderPage(page);
+}
+
+function renderPage(page) {
+  const el = document.getElementById('main-content');
+  if (!state.currentProject && page !== 'dashboard') {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🚀</div><div class="empty-title">No Project Selected</div><div class="empty-desc">Create or select a project to get started.</div><button class="btn-sm btn-accent" onclick="openNewProjectModal()">+ Create First Project</button></div>`;
+    return;
+  }
+  switch (page) {
+    case 'dashboard':        renderDashboard(el);       break;
+    case 'keywords':         renderKeywords(el);        break;
+    case 'rankings':         renderRankings(el);        break;
+    case 'compare':          renderCompare(el);         break;
+    case 'trends':           renderTrends(el);          break;
+    case 'project-settings': renderProjectSettings(el); break;
+    case 'fetch':            renderFetch(el);           break;
+    case 'reports':          renderReports(el);         break;
+    default:                 renderDashboard(el);
+  }
+}
+
+// ═══════════════════════════════════ HELPERS
+function renderRankBadge(pos) {
+  if (!pos || pos === 0) return `<span class="rank-badge rank-nr">NR</span>`;
+  const cls = pos <= 3 ? 'rank-top3' : pos <= 10 ? 'rank-top10' : pos <= 20 ? 'rank-top20' : 'rank-low';
+  return `<span class="rank-badge ${cls}">${Math.round(pos)}</span>`;
+}
+
+function renderDeviceBadge(device) {
+  if (!device) return '';
+  const isMobile = device === 'mobile';
+  return `<span class="device-badge ${isMobile ? 'device-mobile' : 'device-desktop'}">${isMobile ? '📱 Mobile' : '🖥️ Desktop'}</span>`;
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function openModal(id)  { document.getElementById(id).classList.add('visible'); }
+function closeModal(id) { document.getElementById(id).classList.remove('visible'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('visible'); });
+});
+
+function toast(msg, type = 'info') {
+  const cont = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  cont.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function destroyChart(id) {
+  if (state.chartInstances[id]) { state.chartInstances[id].destroy(); delete state.chartInstances[id]; }
+}
+
+// ═══════════════════════════════════ DASHBOARD
+async function renderDashboard(el) {
+  if (!state.currentProject) {
+    el.innerHTML = `<div class="welcome-banner"><div class="welcome-title">👋 Welcome to RankPulse</div><div class="welcome-desc">Professional SEO rank tracking with GSC/GA4 integration and AI-powered weekly reports.</div></div>
+    <div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">Create Your First Project</div><div class="empty-desc">Track keyword rankings and receive automated weekly SEO reports.</div><button class="btn-sm btn-accent" onclick="openNewProjectModal()">+ Create First Project</button></div>`;
+    return;
+  }
+  const p = state.currentProject;
+  el.innerHTML = `<div class="page-header"><div class="page-title">Dashboard</div><div class="page-actions">${renderDeviceBadge(p.device)}<span style="color:var(--text2);font-size:13px">${escHtml(p.domain)}</span></div></div><div id="dash-body"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`;
+
+  const [ranks, trend] = await Promise.all([
+    state.rankDates.length > 0
+      ? api('GET', `/api/projects/${p.id}/ranks?date_from=${state.rankDates[state.rankDates.length - 1].date}`)
+      : Promise.resolve([]),
+    api('GET', `/api/projects/${p.id}/ranks/trend?days=30`)
+  ]);
+
+  const latestRanks = ranks  || [];
+  const trendData   = trend  || [];
+  const ranked = latestRanks.filter(r => r.position > 0);
+  const top3   = ranked.filter(r => r.position <= 3).length;
+  const top10  = ranked.filter(r => r.position <= 10).length;
+  const top20  = ranked.filter(r => r.position <= 20).length;
+  const avgPos = ranked.length > 0 ? (ranked.reduce((s, r) => s + r.position, 0) / ranked.length).toFixed(1) : '–';
+
+  document.getElementById('dash-body').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Keywords</div><div class="kpi-value">${state.keywords.length}</div><div class="kpi-sub">${state.groups.length} groups</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ranked</div><div class="kpi-value">${ranked.length}</div><div class="kpi-sub">of ${state.keywords.length}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top 3</div><div class="kpi-value" style="color:var(--yellow)">${top3}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top 10</div><div class="kpi-value" style="color:var(--green)">${top10}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top 20</div><div class="kpi-value" style="color:var(--accent)">${top20}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Position</div><div class="kpi-value">${avgPos}</div><div class="kpi-sub">${renderDeviceBadge(p.device)}</div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title"><span>Ranking Distribution</span></div><div class="chart-container" style="height:200px"><canvas id="dist-chart"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title"><span>Avg Position Trend (30d)</span><span style="font-size:11px;color:var(--text2);margin-left:4px">(lower = better)</span></div><div class="chart-container" style="height:200px"><canvas id="trend-chart"></canvas></div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">Latest Rankings</span>
+        <div style="flex:1"></div>
+        <button class="btn-sm btn-accent" onclick="navigate('fetch')">🔄 Fetch Now</button>
+      </div>
+      <div class="table-outer"><table>
+        <thead><tr><th>Keyword</th><th>Group</th><th>Position</th><th>Device</th><th>URL</th></tr></thead>
+        <tbody>
+          ${latestRanks.length === 0
+            ? `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:30px">No data yet. Run a fetch!</td></tr>`
+            : latestRanks.slice(0, 25).map(r => `<tr>
+                <td><strong>${escHtml(r.keyword)}</strong></td>
+                <td><span class="group-tag">${escHtml(r.group_name || 'Ungrouped')}</span></td>
+                <td>${renderRankBadge(r.position)}</td>
+                <td>${renderDeviceBadge(r.device || p.device)}</td>
+                <td class="url-cell"><a href="${escHtml(r.url || '')}" target="_blank">${escHtml(r.url || '–')}</a></td>
+              </tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>`;
+
+  setTimeout(() => {
+    destroyChart('dist-chart');
+    const dCtx = document.getElementById('dist-chart');
+    if (dCtx) {
+      state.chartInstances['dist-chart'] = new Chart(dCtx, {
+        type: 'doughnut',
+        data: { labels: ['Top 3','4–10','11–20','21–100','NR'],
+          datasets: [{ data: [top3, top10-top3, top20-top10, ranked.length-top20, latestRanks.length-ranked.length],
+            backgroundColor: ['#f59e0b','#22c55e','#4f7ef8','#8892a4','#252a38'],
+            borderColor: '#111318', borderWidth: 3 }] },
+        options: { responsive:true, maintainAspectRatio:false, cutout:'70%',
+          plugins: { legend: { position:'right', labels:{color:'#8892a4',font:{size:11},padding:12} } } }
+      });
+    }
+    destroyChart('trend-chart');
+    const tCtx = document.getElementById('trend-chart');
+    if (tCtx && trendData.length) {
+      const byDate = {};
+      trendData.forEach(r => { if (!byDate[r.checked_date]) byDate[r.checked_date]=[]; if(r.position>0) byDate[r.checked_date].push(r.position); });
+      const dates = Object.keys(byDate).sort();
+      const avgs  = dates.map(d => { const v=byDate[d]; return v.length?(v.reduce((s,x)=>s+x,0)/v.length).toFixed(1):null; });
+      state.chartInstances['trend-chart'] = new Chart(tCtx, {
+        type:'line',
+        data:{ labels: dates.map(d=>d.slice(5)),
+          datasets:[{ label:'Avg Position', data:avgs, borderColor:'#4f7ef8', backgroundColor:'rgba(79,126,248,.08)', borderWidth:2, fill:true, tension:.4, pointBackgroundColor:'#4f7ef8', pointRadius:3 }] },
+        options:{ responsive:true, maintainAspectRatio:false,
+          scales:{ y:{reverse:true,grid:{color:'#1e2230'},ticks:{color:'#8892a4',font:{size:10}}}, x:{grid:{display:false},ticks:{color:'#8892a4',font:{size:10},maxTicksLimit:8}} },
+          plugins:{ legend:{display:false} } }
+      });
+    }
+  }, 50);
+}
+
+// ═══════════════════════════════════ KEYWORDS
+async function renderKeywords(el) {
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Keywords</div>
+      <div class="page-actions">
+        <button class="btn-sm btn-ghost" onclick="openGroupModal()">+ Add Group</button>
+        <button class="btn-sm btn-accent" onclick="openKeywordModal()">+ Add Keywords</button>
+      </div>
+    </div>
+    <div class="groups-panel">
+      <span style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">Groups</span>
+      <div class="groups-list" id="groups-list">${renderGroupChips(state.groups, null)}</div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">All Keywords (${state.keywords.length})</span>
+        <input class="search-input" placeholder="Search…" oninput="filterKeywords(this.value)" id="kw-search" />
+        <div style="flex:1"></div>
+        ${renderDeviceBadge(state.currentProject?.device)}
+      </div>
+      <div class="table-outer"><table>
+        <thead><tr><th>Keyword</th><th>Group</th><th>Added</th><th></th></tr></thead>
+        <tbody id="kw-table-body">${renderKeywordRows(state.keywords, null, '')}</tbody>
+      </table></div>
+    </div>`;
+
+  let activeGroupFilter = null;
+  document.getElementById('groups-list').onclick = e => {
+    const chip = e.target.closest('[data-gid]');
+    if (!chip) return;
+    if (e.target.classList.contains('del-btn')) { deleteGroup(parseInt(chip.dataset.gid)); return; }
+    activeGroupFilter = (activeGroupFilter == chip.dataset.gid) ? null : chip.dataset.gid;
+    document.querySelectorAll('[data-gid]').forEach(c => c.classList.toggle('active', c.dataset.gid === activeGroupFilter));
+    document.getElementById('kw-table-body').innerHTML = renderKeywordRows(state.keywords, activeGroupFilter, document.getElementById('kw-search').value);
+  };
+}
+
+function renderGroupChips(groups, activeId) {
+  return `<span class="group-chip ${activeId===null?'active':''}" data-gid="__all__">All</span>` +
+    groups.map(g => `<span class="group-chip ${activeId==g.id?'active':''}" data-gid="${g.id}">${escHtml(g.name)} <span class="del-btn">✕</span></span>`).join('');
+}
+
+function renderKeywordRows(keywords, groupFilter, search) {
+  let filtered = keywords;
+  if (groupFilter && groupFilter !== '__all__') filtered = filtered.filter(k => k.group_id == groupFilter);
+  if (search) filtered = filtered.filter(k => k.keyword.toLowerCase().includes(search.toLowerCase()));
+  if (!filtered.length) return `<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:24px">No keywords found</td></tr>`;
+  return filtered.map(k => `<tr>
+    <td><strong>${escHtml(k.keyword)}</strong></td>
+    <td>${k.group_name ? `<span class="group-tag">${escHtml(k.group_name)}</span>` : `<span style="color:var(--text3);font-size:12px">Ungrouped</span>`}</td>
+    <td style="color:var(--text2);font-size:12px">${(k.created_at||'').slice(0,10)}</td>
+    <td><button class="btn-sm btn-danger" onclick="deleteKeyword(${k.id})">Delete</button></td>
+  </tr>`).join('');
+}
+
+function filterKeywords(val) {
+  const b = document.getElementById('kw-table-body');
+  if (b) b.innerHTML = renderKeywordRows(state.keywords, null, val);
+}
+
+// ═══════════════════════════════════ RANKINGS
+async function renderRankings(el) {
+  if (!state.rankDates.length) {
+    el.innerHTML = `<div class="page-header"><div class="page-title">Rankings</div></div><div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">No Data Yet</div><div class="empty-desc">Run a fetch to collect ranking data.</div><button class="btn-sm btn-accent" onclick="navigate('fetch')">🔄 Fetch Now</button></div>`;
+    return;
+  }
+  const latestDate = state.rankDates[state.rankDates.length - 1].date;
+  el.innerHTML = `
+    <div class="page-header">
+      <div class="page-title">Rankings</div>
+      <div class="page-actions">
+        ${renderDeviceBadge(state.currentProject?.device)}
+        <select id="ranks-date-select" class="search-input" style="width:auto" onchange="loadRankingsTable(this.value)">
+          ${state.rankDates.slice().reverse().map(d => `<option value="${d.date}" ${d.date===latestDate?'selected':''}>${d.date} (${d.count} kws)</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div id="rankings-table-wrap"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`;
+  loadRankingsTable(latestDate);
+}
+
+async function loadRankingsTable(date) {
+  const wrap = document.getElementById('rankings-table-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+  const ranks = await api('GET', `/api/projects/${state.currentProject.id}/ranks?date_from=${date}`) || [];
+  const dates = state.rankDates.map(d => d.date).sort();
+  const idx   = dates.indexOf(date);
+  let prevRanks = {};
+  if (idx > 0) {
+    const prevData = await api('GET', `/api/projects/${state.currentProject.id}/ranks?date_from=${dates[idx-1]}`) || [];
+    prevData.forEach(r => prevRanks[r.keyword] = r.position);
+  }
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <span style="font-family:'Syne',sans-serif;font-weight:700">${ranks.length} keywords · ${date}</span>
+        <input class="search-input" placeholder="Filter…" oninput="document.getElementById('rank-tbody').innerHTML=buildRankRows(${JSON.stringify(ranks).replace(/"/g,'&quot;')}.filter(r=>r.keyword.toLowerCase().includes(this.value.toLowerCase())),${JSON.stringify(prevRanks).replace(/"/g,'&quot;')})" />
+      </div>
+      <div class="table-outer"><table>
+        <thead><tr><th>#</th><th>Keyword</th><th>Group</th><th>Position</th><th>Change</th><th>Device</th><th>URL</th></tr></thead>
+        <tbody id="rank-tbody">${buildRankRows(ranks, prevRanks)}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function buildRankRows(ranks, prevRanks) {
+  if (!ranks.length) return `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px">No data</td></tr>`;
+  return ranks.map((r, i) => {
+    const prev = prevRanks[r.keyword];
+    let deltaBadge = '';
+    if (r.position > 0 && prev > 0) {
+      const d = r.position - prev;
+      deltaBadge = d < 0 ? `<span class="delta-badge delta-up">▲ ${Math.abs(d)}</span>`
+                 : d > 0 ? `<span class="delta-badge delta-down">▼ ${d}</span>`
+                 : `<span class="delta-badge delta-same">●</span>`;
+    } else if (r.position > 0 && !prev)  deltaBadge = `<span class="delta-badge delta-new">NEW</span>`;
+    else if (!r.position && prev > 0)    deltaBadge = `<span class="delta-badge delta-lost">LOST</span>`;
+    return `<tr>
+      <td style="color:var(--text3)">${i+1}</td>
+      <td><strong>${escHtml(r.keyword)}</strong></td>
+      <td><span class="group-tag">${escHtml(r.group_name||'Ungrouped')}</span></td>
+      <td>${renderRankBadge(r.position)}</td>
+      <td>${deltaBadge}</td>
+      <td>${renderDeviceBadge(r.device || state.currentProject?.device)}</td>
+      <td class="url-cell"><a href="${escHtml(r.url||'')}" target="_blank">${escHtml(r.url||'–')}</a></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════ COMPARE
+async function renderCompare(el) {
+  const dates = state.rankDates.map(d => d.date).sort();
+  const d1 = dates[dates.length-2] || dates[0] || '';
+  const d2 = dates[dates.length-1] || '';
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Compare Dates</div></div>
+    <div class="compare-bar">
+      <div class="date-field"><label>Date 1 (Baseline)</label><input type="date" id="cmp-d1" value="${d1}" list="date-list-cmp" /></div>
+      <div class="date-field"><label>Date 2 (Compare)</label><input type="date" id="cmp-d2" value="${d2}" list="date-list-cmp" /></div>
+      <datalist id="date-list-cmp">${dates.map(d=>`<option value="${d}">`).join('')}</datalist>
+      <button class="btn-sm btn-accent" onclick="runCompare()">Compare →</button>
+      <div style="flex:1"></div>
+      <button class="filter-chip active" id="fc-all"  onclick="filterCompare('all')">All</button>
+      <button class="filter-chip" id="fc-up"   onclick="filterCompare('up')">▲ Improved</button>
+      <button class="filter-chip" id="fc-down" onclick="filterCompare('down')">▼ Dropped</button>
+      <button class="filter-chip" id="fc-new"  onclick="filterCompare('new')">New</button>
+      <button class="filter-chip" id="fc-lost" onclick="filterCompare('lost')">Lost</button>
+    </div>
+    <div id="compare-result"></div>`;
+  if (d1 && d2 && d1 !== d2) runCompare();
+}
+
+let compareData = [], compareFilter = 'all';
+async function runCompare() {
+  const d1 = document.getElementById('cmp-d1').value;
+  const d2 = document.getElementById('cmp-d2').value;
+  if (!d1 || !d2) return;
+  document.getElementById('compare-result').innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+  compareData   = await api('GET', `/api/projects/${state.currentProject.id}/ranks/compare?date1=${d1}&date2=${d2}`) || [];
+  compareFilter = 'all';
+  renderCompareTable();
+}
+
+function filterCompare(f) {
+  compareFilter = f;
+  document.querySelectorAll('[id^="fc-"]').forEach(el => el.classList.remove('active'));
+  document.getElementById(`fc-${f}`).classList.add('active');
+  renderCompareTable();
+}
+
+function renderCompareTable() {
+  const d1 = document.getElementById('cmp-d1').value;
+  const d2 = document.getElementById('cmp-d2').value;
+  let data = compareFilter === 'all' ? compareData : compareData.filter(r => r.trend === compareFilter);
+  const counts = { up: compareData.filter(r=>r.trend==='up').length, down: compareData.filter(r=>r.trend==='down').length, new: compareData.filter(r=>r.trend==='new').length, lost: compareData.filter(r=>r.trend==='lost').length };
+  document.getElementById('compare-result').innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:20px">
+      <div class="kpi-card"><div class="kpi-label">Improved</div><div class="kpi-value" style="color:var(--green)">${counts.up}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Dropped</div><div class="kpi-value" style="color:var(--red)">${counts.down}</div></div>
+      <div class="kpi-card"><div class="kpi-label">New</div><div class="kpi-value" style="color:var(--accent)">${counts.new}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Lost</div><div class="kpi-value" style="color:var(--text3)">${counts.lost}</div></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar"><span style="font-family:'Syne',sans-serif;font-weight:700">${data.length} keywords · ${d1} vs ${d2}</span></div>
+      <div class="table-outer"><table>
+        <thead><tr><th>Keyword</th><th>Group</th><th>${d1}</th><th>${d2}</th><th>Change</th><th>Status</th></tr></thead>
+        <tbody>${renderCompareRows(data)}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function renderCompareRows(data) {
+  if (!data.length) return `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px">No data</td></tr>`;
+  return data.map(r => {
+    const db = r.trend==='up'   ? `<span class="delta-badge delta-up">▲ ${Math.abs(r.delta)}</span>`
+             : r.trend==='down' ? `<span class="delta-badge delta-down">▼ ${r.delta}</span>`
+             : r.trend==='new'  ? `<span class="delta-badge delta-new">NEW</span>`
+             : r.trend==='lost' ? `<span class="delta-badge delta-lost">LOST</span>`
+             : `<span class="delta-badge delta-same">—</span>`;
+    const sc = {up:'var(--green)',down:'var(--red)',new:'var(--accent)',lost:'var(--text3)',same:'var(--text3)',nr:'var(--text3)'}[r.trend]||'var(--text2)';
+    return `<tr>
+      <td><strong>${escHtml(r.keyword)}</strong></td>
+      <td><span class="group-tag">${escHtml(r.group_name||'Ungrouped')}</span></td>
+      <td>${r.pos_date1!=null?renderRankBadge(r.pos_date1):'<span class="rank-badge rank-nr">NR</span>'}</td>
+      <td>${r.pos_date2!=null?renderRankBadge(r.pos_date2):'<span class="rank-badge rank-nr">NR</span>'}</td>
+      <td>${db}</td>
+      <td><span style="font-size:12px;font-weight:700;color:${sc}">${r.trend.toUpperCase()}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════ TRENDS
+async function renderTrends(el) {
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Trends</div>
+    <div class="page-actions">
+      ${renderDeviceBadge(state.currentProject?.device)}
+      <select id="trend-days" class="search-input" style="width:auto" onchange="loadTrendData(this.value)">
+        <option value="7">Last 7 days</option><option value="14">Last 14 days</option>
+        <option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option>
+      </select>
+    </div></div>
+    <div id="trends-body"><div style="text-align:center;padding:40px"><div class="spinner"></div></div></div>`;
+  loadTrendData(30);
+}
+
+async function loadTrendData(days) {
+  const body = document.getElementById('trends-body');
+  if (!body) return;
+  body.innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+  const data = await api('GET', `/api/projects/${state.currentProject.id}/ranks/trend?days=${days}`) || [];
+  const byKw = {};
+  data.forEach(r => { if (!byKw[r.keyword]) byKw[r.keyword]={}; byKw[r.keyword][r.checked_date]=r.position; });
+  const allDates = [...new Set(data.map(r=>r.checked_date))].sort();
+  const keywords = Object.keys(byKw);
+  const colors   = ['#4f7ef8','#22c55e','#f59e0b','#ef4444','#a78bfa','#06b6d4','#f97316','#ec4899'];
+  body.innerHTML = `
+    <div class="chart-card" style="margin-bottom:24px">
+      <div class="chart-title"><span>Position Over Time</span><span style="font-size:12px;color:var(--text2);margin-left:8px">(lower = better)</span></div>
+      <div class="chart-container" style="height:320px"><canvas id="main-trend-chart"></canvas></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar"><span style="font-family:'Syne',sans-serif;font-weight:700">Day-wise Rankings</span>${renderDeviceBadge(state.currentProject?.device)}</div>
+      <div class="table-outer"><table>
+        <thead><tr><th>Keyword</th>${allDates.map(d=>`<th style="white-space:nowrap">${d.slice(5)}</th>`).join('')}</tr></thead>
+        <tbody>${keywords.map(kw=>`<tr><td><strong>${escHtml(kw)}</strong></td>${allDates.map(d=>{const p=byKw[kw][d];return`<td>${p&&p>0?renderRankBadge(p):'<span class="rank-badge rank-nr" style="min-width:28px;height:24px;font-size:11px">NR</span>'}</td>`;}).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+  setTimeout(() => {
+    destroyChart('main-trend-chart');
+    const ctx = document.getElementById('main-trend-chart');
+    if (!ctx || !keywords.length) return;
+    state.chartInstances['main-trend-chart'] = new Chart(ctx, {
+      type:'line',
+      data:{ labels:allDates.map(d=>d.slice(5)),
+        datasets:keywords.slice(0,8).map((kw,i)=>({
+          label:kw, data:allDates.map(d=>byKw[kw][d]||null),
+          borderColor:colors[i%colors.length], backgroundColor:'transparent',
+          borderWidth:2, tension:.3, spanGaps:true, pointRadius:3,
+        }))},
+      options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ y:{reverse:true,grid:{color:'#1e2230'},ticks:{color:'#8892a4',font:{size:10}}}, x:{grid:{display:false},ticks:{color:'#8892a4',font:{size:10},maxTicksLimit:10}} },
+        plugins:{ legend:{position:'bottom',labels:{color:'#8892a4',font:{size:11},padding:12,boxWidth:14}} } }
+    });
+  }, 50);
+}
+
+// ═══════════════════════════════════ FETCH
+async function renderFetch(el) {
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Fetch Rankings</div><div class="page-actions">${renderDeviceBadge(state.currentProject?.device)}</div></div>
+    <div class="compare-bar">
+      <div class="date-field"><label>Fetch for Date</label><input type="date" id="fetch-date" value="${new Date().toISOString().slice(0,10)}" /></div>
+      <div style="flex:1"></div>
+      <button class="btn-sm btn-accent" id="fetch-btn" onclick="startFetch()">🔄 Start Fetch (${state.keywords.length} keywords)</button>
+    </div>
+    <div id="fetch-progress-area"></div>
+    <div class="table-wrap">
+      <div class="table-toolbar"><span style="font-family:'Syne',sans-serif;font-weight:700">Fetch History</span></div>
+      <div class="table-outer"><table>
+        <thead><tr><th>Date</th><th>Keywords Tracked</th></tr></thead>
+        <tbody>${state.rankDates.length===0?`<tr><td colspan="2" style="text-align:center;color:var(--text3);padding:24px">No data yet</td></tr>`:state.rankDates.slice().reverse().map(d=>`<tr><td>${d.date}</td><td>${d.count}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+async function startFetch() {
+  if (!state.currentProject) return;
+  if (!state.keywords.length) { toast('Add keywords first!', 'error'); return; }
+  const fetchDate = document.getElementById('fetch-date').value;
+  document.getElementById('fetch-btn').disabled = true;
+  document.getElementById('fetch-progress-area').innerHTML = `
+    <div class="fetch-progress">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:4px">Fetching ranks…</div>
+      <div id="fetch-status-text" style="color:var(--text2);font-size:12px">Starting…</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="fetch-bar" style="width:0%"></div></div>
+      <div class="fetch-log" id="fetch-log"></div>
+    </div>`;
+  try {
+    const res = await api('POST', `/api/projects/${state.currentProject.id}/fetch`, { fetch_date: fetchDate });
+    if (!res) return;
+    state.fetchTaskId = res.task_id;
+    pollFetch(res.total);
+  } catch (e) {
+    toast(e.message, 'error');
+    document.getElementById('fetch-btn').disabled = false;
+  }
+}
+
+function pollFetch(total) {
+  if (state.fetchTimer) clearInterval(state.fetchTimer);
+  state.fetchTimer = setInterval(async () => {
+    try {
+      const status = await api('GET', `/api/projects/${state.currentProject.id}/fetch/status/${state.fetchTaskId}`);
+      if (!status) return;
+      const pct = total > 0 ? Math.round(status.done / total * 100) : 0;
+      const bar = document.getElementById('fetch-bar');
+      const txt = document.getElementById('fetch-status-text');
+      const log = document.getElementById('fetch-log');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${status.done} / ${total} keywords processed`;
+      if (log) log.innerHTML = (status.results||[]).slice().reverse().slice(0,20).map(r =>
+        `<div class="fetch-log-item ${r.position>0?'ranked':'nr'}">${r.position>0?`#${r.position}`:'NR'} · ${escHtml(r.keyword)}</div>`).join('');
+      if (status.status === 'done') {
+        clearInterval(state.fetchTimer);
+        toast(`✅ Done! ${(status.results||[]).filter(r=>r.position>0).length} ranked.`, 'success');
+        document.getElementById('fetch-btn').disabled = false;
+        await loadRankDates();
+        renderPage('rankings');
+      } else if (status.status.startsWith('error')) {
+        clearInterval(state.fetchTimer);
+        toast('Error: ' + status.status, 'error');
+        document.getElementById('fetch-btn').disabled = false;
+      }
+    } catch (e) { clearInterval(state.fetchTimer); }
+  }, 1500);
+}
+
+// ═══════════════════════════════════ PROJECT SETTINGS
+async function renderProjectSettings(el) {
+  const p = state.currentProject;
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Project Settings</div>
+    <div class="page-actions"><button class="btn-sm btn-danger" onclick="confirmDeleteProject()">Delete Project</button></div></div>
+    <div class="info-banner">
+      🔒 <strong>SERPAPI_KEY</strong> and <strong>OPENAI_API_KEY</strong> are managed via the server <code>.env</code> file and apply globally.
+    </div>
+    <div class="table-wrap" style="padding:24px">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchPsTab('basic')">Basic Info</button>
+        <button class="tab-btn" onclick="switchPsTab('integrations')">Integrations</button>
+      </div>
+      <div class="tab-content active" id="ps-tab-basic">
+        <div class="form-row">
+          <div class="form-group-modal"><label>Project Name</label><input id="ps-name" value="${escHtml(p.name)}" /></div>
+          <div class="form-group-modal"><label>Domain</label><input id="ps-domain" value="${escHtml(p.domain)}" /></div>
+        </div>
+        <div class="form-group-modal"><label>Target Location</label>
+          <div style="display:flex;gap:8px"><input id="ps-location" value="${escHtml(p.target_location||'')}" style="flex:1"/><button class="btn-sm btn-ghost" onclick="resolveLocationSettings()">Resolve</button></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group-modal"><label>Country (gl)</label><input id="ps-gl" value="${escHtml(p.gl||'')}" /></div>
+          <div class="form-group-modal"><label>Language (hl)</label>
+            <select id="ps-hl">${['en','ar','hi','fr','de','es'].map(l=>`<option ${p.hl===l?'selected':''}>${l}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="form-group-modal"><label>Device</label>
+          <select id="ps-device">
+            <option value="desktop" ${p.device==='desktop'?'selected':''}>🖥️ Desktop</option>
+            <option value="mobile"  ${p.device==='mobile'?'selected':''}>📱 Mobile</option>
+          </select>
+        </div>
+      </div>
+      <div class="tab-content" id="ps-tab-integrations">
+        <div class="form-group-modal"><label>GSC Site URL</label><input id="ps-gsc" value="${escHtml(p.gsc_site_url||'')}" /></div>
+        <div class="form-group-modal"><label>GA4 Property ID</label><input id="ps-ga4" value="${escHtml(p.ga4_property_id||'')}" /></div>
+        <div class="form-group-modal"><label>Google Service Account JSON</label><textarea id="ps-sajson" style="min-height:100px">${escHtml(p.google_sa_json||'')}</textarea></div>
+        <div class="form-row">
+          <div class="form-group-modal"><label>Report To</label><input id="ps-rto" value="${escHtml(p.report_to||'')}" /></div>
+          <div class="form-group-modal"><label>Report CC</label><input id="ps-rcc" value="${escHtml(p.report_cc||'')}" /></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+        <button class="btn-sm btn-accent" onclick="saveProjectSettings()">Save Changes</button>
+      </div>
+    </div>`;
+}
+
+function switchPsTab(tab) {
+  document.querySelectorAll('#ps-tab-basic,#ps-tab-integrations').forEach(el => el.classList.remove('active'));
+  document.getElementById(`ps-tab-${tab}`).classList.add('active');
+  document.querySelectorAll('#main-content .tab-btn').forEach((el,i) => el.classList.toggle('active', (i===0&&tab==='basic')||(i===1&&tab==='integrations')));
+}
+
+async function saveProjectSettings() {
+  const body = {
+    name: document.getElementById('ps-name').value.trim(),
+    domain: document.getElementById('ps-domain').value.trim(),
+    target_location: document.getElementById('ps-location').value.trim(),
+    gl: document.getElementById('ps-gl').value.trim(),
+    hl: document.getElementById('ps-hl').value,
+    device: document.getElementById('ps-device').value,
+    gsc_site_url: document.getElementById('ps-gsc').value.trim(),
+    ga4_property_id: document.getElementById('ps-ga4').value.trim(),
+    google_sa_json: document.getElementById('ps-sajson').value.trim(),
+    report_to: document.getElementById('ps-rto').value.trim(),
+    report_cc: document.getElementById('ps-rcc').value.trim(),
+  };
+  try {
+    await api('PUT', `/api/projects/${state.currentProject.id}`, body);
+    Object.assign(state.currentProject, body);
+    const idx = state.projects.findIndex(pr => pr.id === state.currentProject.id);
+    if (idx >= 0) Object.assign(state.projects[idx], body);
+    toast('Project saved!', 'success');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function resolveLocationSettings() {
+  const loc = document.getElementById('ps-location').value.trim();
+  if (!loc) return;
+  try {
+    const res = await api('GET', `/api/resolve-location?query=${encodeURIComponent(loc)}`);
+    if (res?.ok) {
+      document.getElementById('ps-location').value = res.location;
+      document.getElementById('ps-gl').value = res.gl;
+      toast('Location resolved!', 'success');
+    }
+  } catch (e) { toast('Could not resolve location', 'error'); }
+}
+
+async function confirmDeleteProject() {
+  if (!confirm(`Delete project "${state.currentProject.name}"? This cannot be undone.`)) return;
+  try {
+    await api('DELETE', `/api/projects/${state.currentProject.id}`);
+    state.currentProject = null;
+    toast('Project deleted', 'info');
+    await loadProjects();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════ REPORTS
+async function renderReports(el) {
+  const p = state.currentProject;
+  el.innerHTML = `
+    <div class="page-header"><div class="page-title">Weekly Reports</div></div>
+    <div class="table-wrap" style="padding:28px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:10px">📧 Send Weekly SEO Report</div>
+      <p style="color:var(--text2);font-size:13px;margin-bottom:20px;line-height:1.7">
+        Sends a professional weekly report with keyword movements, Google Search Console data,
+        GA4 traffic acquisition summary, AI-powered insights, and CSV attachments.
+      </p>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px">
+        <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Current Config</div>
+        <div style="color:var(--text2);font-size:13px;line-height:2">
+          <div><b style="color:var(--text)">To:</b> ${escHtml(p?.report_to || 'Not configured')} ${!p?.report_to?'<a style="color:var(--accent);font-size:12px;cursor:pointer" onclick="navigate(\'project-settings\')">Configure →</a>':''}</div>
+          <div><b style="color:var(--text)">CC:</b> ${escHtml(p?.report_cc || 'None')}</div>
+          <div><b style="color:var(--text)">Device:</b> ${p?.device || 'desktop'}</div>
+          <div><b style="color:var(--text)">GSC:</b> ${p?.gsc_site_url ? '✅ Configured' : '⚠️ Not set'}</div>
+          <div><b style="color:var(--text)">GA4:</b> ${p?.ga4_property_id ? '✅ Configured' : '⚠️ Not set'}</div>
+        </div>
+      </div>
+      <button class="btn-sm btn-accent" style="padding:12px 28px" onclick="sendWeeklyReport()">📤 Send Weekly Report Now</button>
+      <p style="color:var(--text3);font-size:12px;margin-top:10px">Includes CSV attachments: keyword rankings + GA4 traffic data.</p>
+    </div>`;
+}
+
+async function sendWeeklyReport() {
+  try {
+    toast('📧 Sending report…', 'info');
+    const res = await api('POST', `/api/projects/${state.currentProject.id}/weekly-report`);
+    toast(res.message || 'Report sent!', 'success');
+  } catch (e) { toast('Error: ' + e.message, 'error'); }
+}
+
+// ═══════════════════════════════════ PROJECT MODAL
+function openNewProjectModal() {
+  ['pm-name','pm-domain','pm-location','pm-gl','pm-gsc','pm-ga4','pm-sajson','pm-rto','pm-rcc'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('pm-hl').value     = 'en';
+  document.getElementById('pm-device').value = 'desktop';
+  document.getElementById('project-modal-title').textContent = 'New Project';
+  switchProjectTab('basic');
+  openModal('project-modal');
+}
+
+function switchProjectTab(tab) {
+  document.querySelectorAll('#project-modal .tab-btn').forEach((el,i) => el.classList.toggle('active', (i===0&&tab==='basic')||(i===1&&tab==='integrations')));
+  document.getElementById('project-tab-basic').classList.toggle('active', tab==='basic');
+  document.getElementById('project-tab-integrations').classList.toggle('active', tab==='integrations');
+}
+
+async function resolveLocation() {
+  const loc = document.getElementById('pm-location').value.trim();
+  if (!loc) return;
+  try {
+    const res = await api('GET', `/api/resolve-location?query=${encodeURIComponent(loc)}`);
+    if (res?.ok) {
+      document.getElementById('pm-location').value = res.location;
+      document.getElementById('pm-gl').value = res.gl;
+      toast('Location resolved!', 'success');
+    }
+  } catch (e) {}
+}
+
+async function saveProject() {
+  const body = {
+    name: document.getElementById('pm-name').value.trim(),
+    domain: document.getElementById('pm-domain').value.trim(),
+    target_location: document.getElementById('pm-location').value.trim(),
+    gl: document.getElementById('pm-gl').value.trim() || 'us',
+    hl: document.getElementById('pm-hl').value,
+    device: document.getElementById('pm-device').value,
+    gsc_site_url: document.getElementById('pm-gsc').value.trim(),
+    ga4_property_id: document.getElementById('pm-ga4').value.trim(),
+    google_sa_json: document.getElementById('pm-sajson').value.trim(),
+    report_to: document.getElementById('pm-rto').value.trim(),
+    report_cc: document.getElementById('pm-rcc').value.trim(),
+  };
+  if (!body.name || !body.domain) { toast('Name and domain required', 'error'); return; }
+  try {
+    const res = await api('POST', '/api/projects', body);
+    closeModal('project-modal');
+    toast(`Project "${body.name}" created!`, 'success');
+    await loadProjects();
+    document.getElementById('project-select').value = res.id;
+    await selectProject(res.id);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════ GROUP MODAL
+function openGroupModal(editId = null, editName = '') {
+  state.editGroupId = editId;
+  document.getElementById('gm-name').value = editName;
+  openModal('group-modal');
+}
+
+async function saveGroup() {
+  const name = document.getElementById('gm-name').value.trim();
+  if (!name) return;
+  try {
+    if (state.editGroupId) {
+      await api('PUT', `/api/projects/${state.currentProject.id}/groups/${state.editGroupId}`, { name });
+      toast('Group updated', 'success');
+    } else {
+      await api('POST', `/api/projects/${state.currentProject.id}/groups`, { name });
+      toast(`Group "${name}" created`, 'success');
+    }
+    closeModal('group-modal');
+    await loadGroups();
+    renderPage('keywords');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function deleteGroup(groupId) {
+  if (!confirm('Delete this group? Keywords will become ungrouped.')) return;
+  try {
+    await api('DELETE', `/api/projects/${state.currentProject.id}/groups/${groupId}`);
+    toast('Group deleted', 'info');
+    await Promise.all([loadGroups(), loadKeywords()]);
+    renderPage('keywords');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════ KEYWORD MODAL
+function openKeywordModal() {
+  const sel = document.getElementById('kwm-group');
+  sel.innerHTML = '<option value="">No Group (Ungrouped)</option>' +
+    state.groups.map(g => `<option value="${g.id}">${escHtml(g.name)}</option>`).join('');
+  document.getElementById('kwm-keywords').value = '';
+  openModal('kw-modal');
+}
+
+async function saveKeywords() {
+  const keywords = document.getElementById('kwm-keywords').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if (!keywords.length) return;
+  const groupId = document.getElementById('kwm-group').value || null;
+  try {
+    const res = await api('POST', `/api/projects/${state.currentProject.id}/keywords`,
+      { keywords, group_id: groupId ? parseInt(groupId) : null });
+    closeModal('kw-modal');
+    toast(`Added ${res.added} keywords`, 'success');
+    await loadKeywords();
+    renderPage('keywords');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function deleteKeyword(id) {
+  try {
+    await api('DELETE', `/api/projects/${state.currentProject.id}/keywords/${id}`);
+    toast('Keyword deleted', 'info');
+    await loadKeywords();
+    renderPage('keywords');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ═══════════════════════════════════ BOOT
+(async () => {
+  // Check for password reset token in URL
+  const params = new URLSearchParams(window.location.search);
+  const resetToken = params.get('token');
+  if (resetToken) {
+    state.resetToken = resetToken;
+    try {
+      // ── KEY FIX: use API constant so this also works from a dev server ──
+      const res = await fetch(`${API}/api/auth/verify-reset-token?token=${encodeURIComponent(resetToken)}`)
+        .then(r => r.json());
+      if (res.valid) {
+        document.getElementById('auth-main').style.display   = 'none';
+        document.getElementById('forgot-form').style.display  = 'none';
+        document.getElementById('reset-form').style.display   = 'block';
+        if (res.username) {
+          document.getElementById('reset-username-label').textContent =
+            `Create a new password for ${res.username}.`;
+        }
+        return;
+      } else {
+        document.getElementById('auth-screen').style.display = 'flex';
+        showMsg('auth-err', 'This password reset link is invalid or has expired. Please request a new one.');
+        showForgotPassword();
+        return;
+      }
+    } catch (e) {}
+  }
+
+  // Normal auth check
+  if (state.token) {
+    try {
+      const me = await api('GET', '/api/auth/me');
+      if (me) {
+        state.user = me;
+        document.getElementById('user-name').textContent   = me.username;
+        document.getElementById('user-avatar').textContent = me.username[0].toUpperCase();
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('app').classList.add('visible');
+        await loadProjects();
+        loadConfigStatus();
+        return;
+      }
+    } catch (e) {}
+  }
+  document.getElementById('auth-screen').style.display = 'flex';
+})();
+</script>
+</body>
+</html>
